@@ -1213,7 +1213,7 @@ textarea {
           " e li sto salvando. Controlla la data e, quando hai finito, tocca «Fine allenamento».</div>";
       }
       if (k === "welcome") {
-        return '<div class="note"><b>Prima volta qui?</b> Se hai già degli allenamenti nel diario dentro Claude, lì apri <b>Salute</b> e tocca «Copia i dati per la web app». Poi torna qui e incollali.' +
+        return '<div class="note"><b>Porta qui i tuoi allenamenti.</b> Nel diario dentro Claude apri lo <b>Storico</b> e aspetta che compaiano, poi vai in <b>Salute</b> e tocca «Copia i dati per la web app». Torna qui e incollali.' +
           '<div class="note-acts"><button class="ghost" type="button" data-note="import">Incolla i dati</button>' +
           '<button class="ghost" type="button" data-note="later">Non ora</button></div></div>';
       }
@@ -2037,6 +2037,13 @@ textarea {
     return "Importato" + range + ": " + parts.join(", ") + ".";
   }
   function runImport(text) {
+    if (parseBackup(text)) {
+      importData(text, document.getElementById("himport"), (kind, msg) => {
+        health.result = { kind: kind, text: msg, warn: [] };
+        renderHealthResult();
+      });
+      return true;
+    }
     if (health.busy) { toast("Sto ancora salvando l’importazione di prima"); return false; }
     if (!health.store) { toast("Un attimo: sto aprendo il diario"); return false; }
     const p = parseHealth(text);
@@ -2557,7 +2564,12 @@ textarea {
     if (act === "backup") { saveBackup(); return; }
     if (act === "impdata") {
       const ta = document.getElementById("imptext");
-      if (ta) importData(ta.value, ta);
+      if (!ta) return;
+      if (!ta.value.trim() && dataUi.msg && dataUi.msg.kind === "ok" && Date.now() - (dataUi.at || 0) < 120000) {
+        toast("I dati sono già stati importati");
+        return;
+      }
+      importData(ta.value, ta);
     }
   }
   view.addEventListener("paste", (e) => {
@@ -2572,6 +2584,7 @@ textarea {
 
   /* ---------- i tuoi dati: restano su questo telefono, con backup e importazione ---------- */
   const K_WELCOME = "diario-benvenuto-v1";
+  const APP_VERSION = "2 (15 dicembre 2026)";
   const dataUi = { msg: null };
   function isStandalone() {
     try {
@@ -2583,7 +2596,7 @@ textarea {
   }
   // Al primo avvio dall'icona, se il diario è vuoto, spiego come portare qui gli allenamenti fatti in Claude.
   function updateWelcome() {
-    const empty = state.loaded && health.loaded && !state.sorted.some(hasContent) && !hasHealth();
+    const empty = state.loaded && !state.sorted.some(hasContent);
     if (empty && isStandalone() && !ls.get(K_WELCOME, 0)) showNote("welcome"); else hideNote("welcome");
   }
   function goImport() {
@@ -2607,11 +2620,13 @@ textarea {
   }
   function setDataMsg(kind, text) {
     dataUi.msg = { kind: kind, text: text };
+    dataUi.at = Date.now();
     const box = document.getElementById("impres");
     if (box) box.innerHTML = dataMsgHTML();
   }
   function dataCardHTML() {
     return '<section class="card data-card" id="dati" aria-labelledby="dati-t"><h3 id="dati-t">I tuoi dati</h3>' +
+      (isStandalone() ? "" : '<p class="res" data-k="error">Sei in Safari: quello che importi qui resta in Safari. Apri il diario dall’icona sulla schermata Home e importa lì.</p>') +
       '<p class="sub">Allenamenti e dati di Salute restano solo su questo telefono. Ogni tanto salva un backup, per esempio in File su iCloud Drive: ti serve se cambi telefono o se elimini l’app.</p>' +
       '<button class="btn2" type="button" data-h="backup">Salva un backup</button>' +
       '<textarea id="bktext" rows="5" readonly hidden aria-label="Testo del backup"></textarea>' +
@@ -2621,7 +2636,8 @@ textarea {
       '<textarea id="imptext" rows="2" placeholder="Tieni premuto qui e scegli Incolla" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>' +
       '<button class="primary ink" type="button" data-h="impdata">Importa</button>' +
       '<label class="btn2 file-btn">Oppure scegli il file di backup<input type="file" id="impfile" accept=".json,application/json,text/plain"></label>' +
-      '<div id="impres" aria-live="polite">' + dataMsgHTML() + "</div></section>";
+      '<div id="impres" aria-live="polite">' + dataMsgHTML() + "</div>" +
+      '<p class="fine">Versione dell’app: ' + esc(APP_VERSION) + "</p></section>";
   }
   function backupObject() {
     return {
@@ -2688,10 +2704,15 @@ textarea {
     }
   }
   // Unisce i dati importati a quelli che ci sono: per ogni allenamento vince la versione più recente.
-  function importData(text, ta) {
+  // done(kind, text), se c'è, riceve il risultato per mostrarlo anche dove hai incollato.
+  function importData(text, ta, done) {
+    const report = (kind, msg) => {
+      setDataMsg(kind, msg);
+      if (done) done(kind, msg);
+    };
     const o = parseBackup(text);
     if (!o) {
-      setDataMsg("error", String(text == null ? "" : text).trim()
+      report("error", String(text == null ? "" : text).trim()
         ? "Non riconosco questi dati. Copiali di nuovo dal diario in Claude (Salute → «Copia i dati per la web app») o da un backup."
         : "Non c’è niente da importare: prima incolla i dati nel riquadro.");
       return false;
@@ -2704,11 +2725,13 @@ textarea {
     const have = new Map(state.sorted.map((s) => [s.id, s]));
     const open = new Set([state.forms.A.sessionId, state.forms.B.sessionId].filter(Boolean));
     const items = [];
+    let inData = 0;
     (Array.isArray(o.sessioni) ? o.sessioni : []).forEach((s) => {
       if (!s || typeof s.id !== "string" || !ID_RE.test(s.id) || (s.day !== "A" && s.day !== "B")) return;
-      if (open.has(s.id) || outbox.has(s.id)) return;
       const doc = sanitizeDoc(s.day, s);
       if (!doc) return;
+      if (hasContent(doc)) inData += 1;
+      if (open.has(s.id) || outbox.has(s.id)) return;
       const cur = have.get(s.id);
       if (cur && (Number(cur.updatedAt) || 0) >= doc.updatedAt) return;
       items.push(Object.assign({}, doc, { id: s.id }));
@@ -2723,9 +2746,13 @@ textarea {
       if (stable(days) === stable(cur)) return;
       months.push({ id: sm.id, v: 1, month: sm.id, updatedAt: Date.now(), days: days });
     });
+    // Dati senza allenamenti: di solito il diario in Claude non li aveva ancora caricati quando hai copiato.
+    const missing = inData ? "" : " Però nei dati incollati non c’è nessun allenamento: nel diario in Claude apri lo Storico, aspetta che compaiano gli allenamenti, poi torna in Salute e copia di nuovo.";
     if (!items.length && !months.length) {
-      setDataMsg("ok", "Niente di nuovo: questi dati sono già nel diario.");
       if (ta) setTimeout(() => { ta.value = ""; }, 0);
+      report(inData ? "ok" : "error", inData
+        ? "Niente di nuovo: questi dati erano già tutti qui (" + countText(inData) + ")."
+        : "Non ho importato niente." + missing);
       return true;
     }
     const jobs = [];
@@ -2736,11 +2763,10 @@ textarea {
       const parts = [];
       if (items.length) parts.push(countText(items.length));
       if (months.length) parts.push("i dati di Salute di " + (months.length === 1 ? "1 mese" : months.length + " mesi"));
-      setDataMsg("ok", "Importati " + parts.join(" e ") + ".");
-      toast("Dati importati");
-      hideNote("welcome");
+      report(inData ? "ok" : "error", "Importati " + parts.join(" e ") + "." + missing);
+      toast(inData ? "Dati importati" : "Mancano gli allenamenti");
     }, () => {
-      setDataMsg("error", "Non riesco a salvare i dati importati: la memoria del telefono potrebbe essere piena.");
+      report("error", "Non riesco a salvare i dati importati: la memoria del telefono potrebbe essere piena.");
     });
     return true;
   }
@@ -2772,6 +2798,15 @@ textarea {
     if (!("serviceWorker" in navigator)) return;
     const local = location.hostname === "localhost" || location.hostname === "127.0.0.1";
     if (location.protocol !== "https:" && !local) return;
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloading = false;
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (!hadController || reloading) return;
+      reloading = true;
+      flushForms();
+      persist();
+      location.reload();
+    });
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
 

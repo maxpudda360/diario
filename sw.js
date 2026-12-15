@@ -1,6 +1,6 @@
 // Diario allenamenti: tiene una copia dell'app sul telefono, così si apre anche senza rete.
 // Quando pubblichi una versione nuova delle icone o del manifest, cambia VERSION.
-const VERSION = "diario-v1";
+const VERSION = "diario-v2";
 const SHELL = ["./", "manifest.webmanifest", "icon-180.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (event) => {
