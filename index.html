@@ -41,6 +41,16 @@
   --warn: #B26B00;
   --s: #0B7A5C;
   --on-s: #FFFFFF;
+  --c-rosso: #C8102E;
+  --c-blu: #1D5BC2;
+  --c-verde: #1E7A33;
+  --c-viola: #6B2FB3;
+  --c-arancio: #C2560C;
+  --c-turchese: #0E7C86;
+  --c-rosa: #B5176F;
+  --c-marrone: #7A5418;
+  --c-ardesia: #3D4F63;
+  --c-oliva: #6F6A00;
   --display: "Big Shoulders Display", "Barlow Condensed", "Arial Narrow", sans-serif;
   --body: "Barlow", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: light;
@@ -67,6 +77,16 @@
     --warn: #F0B429;
     --s: #2FAE85;
     --on-s: #0F1F19;
+    --c-rosso: #E5484D;
+    --c-blu: #2F6FDB;
+    --c-verde: #2E9A47;
+    --c-viola: #8A4FD6;
+    --c-arancio: #E06A1B;
+    --c-turchese: #1A939E;
+    --c-rosa: #D2368B;
+    --c-marrone: #9C7024;
+    --c-ardesia: #5A6F87;
+    --c-oliva: #8C8714;
     color-scheme: dark;
   }
 }
@@ -88,6 +108,16 @@
   --warn: #F0B429;
   --s: #2FAE85;
   --on-s: #0F1F19;
+  --c-rosso: #E5484D;
+  --c-blu: #2F6FDB;
+  --c-verde: #2E9A47;
+  --c-viola: #8A4FD6;
+  --c-arancio: #E06A1B;
+  --c-turchese: #1A939E;
+  --c-rosa: #D2368B;
+  --c-marrone: #9C7024;
+  --c-ardesia: #5A6F87;
+  --c-oliva: #8C8714;
   color-scheme: dark;
 }
 *, *::before, *::after { box-sizing: inherit; }
@@ -142,10 +172,14 @@ body::before {
   cursor: pointer;
 }
 .tab[aria-selected="true"] { color: var(--on-plate); }
-.tab[data-tab="A"][aria-selected="true"] { background: var(--a); border-color: var(--a); }
-.tab[data-tab="B"][aria-selected="true"] { background: var(--b); border-color: var(--b); }
-.tab[data-tab="H"][aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
-.tab[data-tab="S"][aria-selected="true"] { background: var(--s); border-color: var(--s); color: var(--on-s); }
+.tab[data-tab="day"][aria-selected="true"] { background: var(--day); border-color: var(--day); color: var(--on-plate); }
+.tab[data-tab="storico"][aria-selected="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.tab[data-tab="salute"][aria-selected="true"] { background: var(--s); border-color: var(--s); color: var(--on-s); }
+.tab[data-tab="esercizi"][aria-selected="true"] { background: var(--y); border-color: var(--y); color: var(--on-y); }
+@media (max-width: 430px) {
+  .tabs { gap: 5px; }
+  .tab { font-size: 15px; padding: 0 2px; white-space: nowrap; }
+}
 
 /* Stato del salvataggio, sempre visibile */
 .sync {
@@ -188,8 +222,8 @@ main {
   margin: 0 auto;
   padding: 18px max(16px, env(safe-area-inset-right, 0px)) 104px max(16px, env(safe-area-inset-left, 0px));
 }
-[data-day="A"] { --day: var(--a); }
-[data-day="B"] { --day: var(--b); }
+/* Ogni giorno prende il suo colore da una regola creata dallo script; senza, è grigio. */
+[data-day] { --day: var(--muted); }
 
 /* Avvisi */
 .notes:empty { display: none; }
@@ -427,10 +461,9 @@ textarea {
   color: var(--on-plate);
   font: 800 18px/1 var(--display);
 }
-.wk .dA { background: var(--a); border-color: var(--a); }
-.wk .dB { background: var(--b); border-color: var(--b); }
-.wk .dAB { background: linear-gradient(135deg, var(--a) 50%, var(--b) 50%); border-color: var(--ink); font-size: 15px; }
-.wk .dW { background: var(--s); border-color: var(--s); color: var(--on-s); }
+.wk .dd { background: var(--day); border-color: var(--day); }
+.wk .dm { border-color: var(--ink); font-size: 14px; }
+.wk .dW { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .wk .today { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink); }
 .wk .fut { background: transparent; border-style: dashed; }
 .tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
@@ -511,11 +544,103 @@ textarea {
 @media (min-width: 520px) { .eff-row { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
 #hreport { font-size: 14px; }
 #hreport[hidden] { display: none; }
+.primary.ink { background: var(--ink); color: var(--bg); }
 @media (max-width: 380px) {
   .tab { font-size: 14px; padding: 0 2px; white-space: nowrap; }
   .tiles { gap: 8px; }
   .tile { padding: 9px 10px; }
   .tile-v { font-size: 26px; }
+}
+
+/* Esercizi: la tua scheda, le macro categorie e i consigliati */
+.block-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; margin: -12px 0 6px; font-size: 14px; color: var(--muted); }
+.block-row .ghost { padding: 10px 0; color: var(--ink); }
+.title.ink { color: var(--ink); }
+.head .ghost { padding-bottom: 6px; }
+.seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 0 0 12px; }
+.seg { scroll-margin-top: 112px; }
+.seg button { -webkit-appearance: none; appearance: none; min-height: 58px; padding: 6px 8px; border: 2px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: 800 24px/1 var(--display); letter-spacing: .01em; cursor: pointer; }
+.seg button small { display: block; margin-top: 3px; font: 600 13px/1.2 var(--body); letter-spacing: 0; opacity: .8; }
+.seg button[aria-selected="true"] { background: var(--day); border-color: var(--day); color: var(--on-plate); }
+.bal { margin: 0 0 12px; }
+.bal-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip.okc { border-color: var(--ok); font-weight: 600; }
+.bal-t { margin: 8px 0 0; font-size: 14px; line-height: 1.4; color: var(--muted); }
+.ed { padding: 14px 14px 6px; scroll-margin-top: 120px; }
+.ed + .ed { border-top: 1px solid var(--line); }
+.ed.swapping { background: var(--field); box-shadow: inset 5px 0 0 var(--y); }
+.ed-head { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 6px; align-items: start; }
+.ed h3 { margin: 0; font: 600 18px/1.25 var(--body); }
+.ed-meta { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+.ed-move { display: flex; gap: 6px; }
+.icon { -webkit-appearance: none; appearance: none; width: 44px; height: 44px; padding: 0; border: 1.5px solid var(--field-line); border-radius: 8px; background: var(--field); color: var(--ink); font: 700 20px/1 var(--body); cursor: pointer; }
+.icon:disabled { opacity: .35; cursor: default; }
+.trains { margin: 8px 0 0; font-size: 14px; line-height: 1.4; }
+.trains b { font-weight: 600; }
+.ed-grid { display: grid; grid-template-columns: 4.2rem minmax(0, 1.25fr) minmax(0, 1fr); gap: 8px; margin-top: 12px; }
+.ed-grid label, .rng-l { display: grid; gap: 4px; align-content: start; font-size: 13px; color: var(--muted); }
+.ed-grid select, .ed-grid input, .cform input, .cform select { width: 100%; min-width: 0; min-height: 44px; padding: 6px 8px; font: 600 16px var(--body); color: var(--ink); background: var(--field); border: 1.5px solid var(--field-line); border-radius: 8px; }
+.rng { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 4px; align-items: center; }
+.rng input { text-align: center; font-variant-numeric: tabular-nums; }
+.ed-act { display: flex; justify-content: flex-end; gap: 20px; }
+.swaphint { margin: 8px 0 0; font-size: 14px; font-weight: 600; }
+.cform { display: grid; gap: 10px; margin: 0 0 12px; }
+.cform label { display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
+.head.sec { margin-top: 30px; padding-top: 18px; border-top: 2px solid var(--line); scroll-margin-top: 110px; }
+.mini { margin: 22px 0 2px; font: 600 18px/1.25 var(--body); scroll-margin-top: 120px; }
+.cats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0 20px; }
+@media (min-width: 520px) { .cats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.cat { -webkit-appearance: none; appearance: none; display: grid; gap: 3px; align-content: start; min-height: 44px; padding: 10px 12px; text-align: left; border: 2px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.cat[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.cat b { font: 800 24px/1 var(--display); letter-spacing: .01em; }
+.cat .cm { font-size: 13px; line-height: 1.35; color: var(--muted); }
+.cat .cin { margin-top: 2px; font-size: 13px; font-weight: 600; color: var(--ok); }
+.cat .cin.no { color: var(--muted); font-weight: 500; }
+.lib-head { scroll-margin-top: 112px; }
+.lib-head h3 { margin: 0; font: 800 32px/1 var(--display); }
+.lib-head .sub { margin: 6px 0 12px; }
+.swapnote { display: flex; align-items: center; gap: 10px; border-left: 7px solid var(--y); }
+.swapnote span { flex: 1; min-width: 0; }
+.li { padding: 14px; }
+.li + .li { border-top: 1px solid var(--line); }
+.li-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.li h4 { margin: 0; font: 600 17px/1.25 var(--body); }
+.tag { flex: none; padding: 2px 8px; border: 1px solid var(--line); border-radius: 999px; background: var(--field); color: var(--muted); font: 600 12px/1.4 var(--body); white-space: nowrap; }
+.tag.base { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.rx { margin: 6px 0 0; font: 800 26px/1.05 var(--display); font-variant-numeric: tabular-nums; }
+.rx small { margin-left: 4px; font: 600 14px var(--body); color: var(--muted); }
+.cue { margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.li-act { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; margin-top: 10px; }
+.li-act .in { font-size: 13px; color: var(--muted); }
+.add { -webkit-appearance: none; appearance: none; min-height: 44px; margin-left: auto; padding: 8px 14px; border: 0; border-radius: 10px; background: var(--day, var(--ink)); color: var(--on-plate); font: 600 15px var(--body); cursor: pointer; }
+.add:disabled { background: var(--field); color: var(--muted); border: 1.5px solid var(--line); cursor: default; }
+/* La scheda in uso e la barra del giorno */
+.schrow { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: -4px 0 14px; }
+.pick { position: relative; display: inline-block; }
+.pick::after { content: ""; position: absolute; top: 50%; right: 14px; width: 8px; height: 8px; margin-top: -6px; border-right: 2.5px solid var(--ink); border-bottom: 2.5px solid var(--ink); transform: rotate(45deg); pointer-events: none; }
+.pick select { -webkit-appearance: none; appearance: none; min-height: 46px; padding: 6px 40px 6px 14px; border: 2px solid var(--ink); border-radius: 10px; background: var(--surface); color: var(--ink); font: 800 24px/1 var(--display); letter-spacing: .01em; cursor: pointer; }
+.schmeta { font-size: 14px; line-height: 1.35; color: var(--muted); }
+.daybar { display: flex; flex-wrap: wrap; gap: 0 20px; margin: -8px 0 6px; }
+.daybar .ghost { color: var(--ink); }
+.daybar .ghost.armed { color: var(--danger); }
+/* I dischi dei giorni */
+.days { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.dp { -webkit-appearance: none; appearance: none; width: 48px; height: 48px; padding: 0; border: 3px solid var(--day); border-radius: 50%; background: var(--surface); color: var(--day); font: 800 24px/1 var(--display); cursor: pointer; }
+.dp[aria-pressed="true"] { background: var(--day); color: var(--on-plate); box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--day); }
+.dp.more { border: 2px dashed var(--field-line); color: var(--muted); font: 600 28px/1 var(--body); }
+.sws { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.sw { -webkit-appearance: none; appearance: none; width: 44px; height: 44px; padding: 0; border: 4px solid var(--surface); border-radius: 50%; background: var(--sw); box-shadow: 0 0 0 1px var(--line); cursor: pointer; }
+.sw[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--ink); }
+.empty-day h3 { margin-bottom: 4px; }
+.copy-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+.copy-row .btn2 { min-height: 46px; font-size: 15px; }
+.addmore { margin: -4px 0 14px; }
+.restart { display: flex; align-items: center; gap: 10px; }
+.restart span { flex: 1; min-width: 0; }
+.nudge.soft { color: var(--muted); background: var(--field); font-weight: 500; }
+@media (max-width: 380px) {
+  .ed-grid { grid-template-columns: 3.8rem minmax(0, 1.2fr) minmax(0, 1fr); gap: 6px; }
+  .cat b { font-size: 22px; }
 }
 
 .toast {
@@ -543,8 +668,7 @@ textarea {
 @media (prefers-reduced-motion: reduce) {
   .toast { transition: none; }
 }
-/* Web app: pulsanti scuri leggibili anche col tema scuro, avvisi con azioni, scelta del file */
-.primary.ink { background: var(--ink); color: var(--bg); }
+/* Web app: avvisi con azioni, scheda dei dati, scelta del file */
 .note-acts { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 2px; }
 .note .ghost { min-height: 40px; padding: 8px 0; }
 .data-card textarea { margin: 10px 0; min-height: 64px; }
@@ -558,11 +682,11 @@ textarea {
 <body>
 <h1 class="visually-hidden">Diario allenamenti</h1>
 <div class="bar">
-  <div class="tabs" role="tablist" aria-label="Scheda">
-    <button class="tab" role="tab" type="button" data-tab="A" aria-selected="true" aria-controls="view">Giorno A</button>
-    <button class="tab" role="tab" type="button" data-tab="B" aria-selected="false" aria-controls="view">Giorno B</button>
-    <button class="tab" role="tab" type="button" data-tab="H" aria-selected="false" aria-controls="view">Storico</button>
-    <button class="tab" role="tab" type="button" data-tab="S" aria-selected="false" aria-controls="view">Salute</button>
+  <div class="tabs" role="tablist" aria-label="Sezioni">
+    <button class="tab" role="tab" type="button" data-tab="day" data-day="A" aria-selected="true" aria-controls="view">Giorno A</button>
+    <button class="tab" role="tab" type="button" data-tab="esercizi" aria-selected="false" aria-controls="view">Esercizi</button>
+    <button class="tab" role="tab" type="button" data-tab="storico" aria-selected="false" aria-controls="view">Storico</button>
+    <button class="tab" role="tab" type="button" data-tab="salute" aria-selected="false" aria-controls="view">Salute</button>
   </div>
   <div class="sync" id="sync" data-kind="busy">
     <span class="dot" aria-hidden="true"></span>
@@ -626,20 +750,176 @@ textarea {
     bar5: "aggiungi 5 kg",
     db: "prendi manubri da 1–2 kg in più per mano",
     machine: "sali di una piastra",
-    plates: "aggiungi 5–10 kg"
+    plates: "aggiungi 5–10 kg",
+    bw: "aggiungi 2,5 kg di zavorra"
   };
-  const KG_STEP = { bar: 2.5, bar5: 5, plates: 5, db: 2, machine: 5 };
-  // Tutti gli esercizi di ogni giorno, scheda 1 compresa: servono per leggere e salvare senza perdere nulla.
-  const PLAN_ALL = {};
-  ["A", "B"].forEach((d) => {
-    const list = PLAN[d].map((ex) => Object.assign({}, ex));
-    PLAN_V1[d].forEach((ex) => {
-      const cur = list.find((x) => x.id === ex.id);
-      if (cur) cur.sets = Math.max(cur.sets, ex.sets);
-      else list.push(Object.assign({}, ex));
-    });
-    PLAN_ALL[d] = list;
-  });
+  const KG_STEP = { bar: 2.5, bar5: 5, plates: 5, db: 2, machine: 5, bw: 2.5 };
+
+  /* ---------- esercizi tra cui scegliere: macro categorie e catalogo dei consigliati ---------- */
+  const CATS = [
+    { id: "gambe", name: "Gambe", muscles: "Quadricipiti, glutei, femorali e polpacci",
+      why: "Squat, stacchi e affondi: sono gli esercizi con cui sposti più peso e costruiscono la forza di tutto il corpo." },
+    { id: "petto", name: "Petto", muscles: "Pettorali, con spalle e tricipiti",
+      why: "Le spinte in avanti, dalla panca ai dip: la base della forza nella parte alta del corpo." },
+    { id: "schiena", name: "Schiena", muscles: "Dorsali, romboidi, trapezi e bicipiti",
+      why: "Le tirate, dall’alto e in orizzontale: bilanciano le spinte, tengono dritta la postura e proteggono le spalle." },
+    { id: "spalle", name: "Spalle", muscles: "Deltoidi e cuffia dei rotatori",
+      why: "La spinta sopra la testa e gli esercizi che tengono sane le spalle, utili se fai tanta panca." },
+    { id: "braccia", name: "Braccia", muscles: "Bicipiti e tricipiti",
+      why: "Esercizi più piccoli da fare alla fine: braccia forti aiutano panca, trazioni e rematori." },
+    { id: "core", name: "Addome", muscles: "Addome, obliqui e muscoli profondi del busto",
+      why: "Tengono il busto rigido sotto il bilanciere: più stabilità vuol dire carichi più alti e schiena più protetta." }
+  ];
+  // role: base = fondamentale pesante, compl = complementare. p: schema di movimento che conta per l'equilibrio del giorno.
+  const LIB = [
+    { id: "squat", cat: "gambe", role: "base", p: "gambe", name: "Squat con bilanciere", sets: 3, min: 5, max: 5, rest: "recupero 3 min", inc: "bar", start: 37.5,
+      allena: "Quadricipiti e glutei, con adduttori e femorali; schiena e addome tengono il busto dritto. È il fondamentale della forza nelle gambe.",
+      note: "Scendi almeno con le anche all’altezza delle ginocchia" },
+    { id: "stacco", cat: "gambe", role: "base", p: "gambe", name: "Stacco da terra con bilanciere", sets: 2, min: 5, max: 5, rest: "recupero 3 min", inc: "bar5", start: 50,
+      allena: "Tutta la catena posteriore: glutei, femorali e lombari, più trapezi, dorsali e presa. È l’esercizio con cui sollevi più peso.",
+      note: "Schiena neutra, bilanciere attaccato alle gambe" },
+    { id: "frontsquat", cat: "gambe", role: "base", p: "gambe", name: "Front squat", sets: 3, min: 4, max: 6, rest: "recupero 3 min", inc: "bar",
+      allena: "Quadricipiti più dello squat classico, poi glutei. Col bilanciere davanti lavorano di più l’addome e la parte alta della schiena.",
+      note: "Gomiti alti, busto il più dritto possibile" },
+    { id: "rdl", cat: "gambe", role: "compl", p: "gambe", name: "Stacco rumeno con bilanciere", sets: 3, min: 6, max: 8, rest: "recupero 2 min", inc: "bar",
+      allena: "Femorali e glutei in allungamento, più i lombari. Rinforza la parte bassa dello stacco.",
+      note: "Ginocchia appena piegate, porta le anche indietro finché senti tirare i femorali" },
+    { id: "hipthrust", cat: "gambe", role: "compl", p: "gambe", name: "Hip thrust con bilanciere", sets: 3, min: 6, max: 10, rest: "recupero 2 min", inc: "bar",
+      allena: "Soprattutto i glutei, poi i femorali. Aiuta la chiusura dello stacco e la spinta dello squat.",
+      note: "Spalle sulla panca, spingi coi talloni e stringi i glutei in alto" },
+    { id: "bulgari", cat: "gambe", role: "compl", p: "gambe", name: "Affondi bulgari con manubri", sets: 3, min: 8, max: 10, rest: "recupero 90 s", inc: "db", start: 12,
+      allena: "Quadricipiti e glutei di una gamba alla volta, più l’equilibrio. Corregge le differenze tra destra e sinistra.",
+      note: "Ripetizioni per gamba. Segna i chili totali dei due manubri, come sempre: 12 = 6+6" },
+    { id: "legpress", cat: "gambe", role: "compl", p: "gambe", name: "Leg press", sets: 3, min: 8, max: 10, rest: "recupero 2 min", inc: "plates",
+      allena: "Quadricipiti e glutei senza caricare la schiena: utile per aggiungere lavoro dopo lo squat.",
+      note: "In basso il bacino non si stacca dallo schienale" },
+    { id: "legcurl", cat: "gambe", role: "compl", p: "", name: "Leg curl", sets: 3, min: 10, max: 12, rest: "recupero 75 s", inc: "machine",
+      allena: "Femorali, isolati: bilanciano i quadricipiti e proteggono il ginocchio.",
+      note: "Torna giù lento, in 2–3 secondi" },
+    { id: "legext", cat: "gambe", role: "compl", p: "", name: "Leg extension", sets: 3, min: 10, max: 15, rest: "recupero 60 s", inc: "machine",
+      allena: "Quadricipiti, isolati. Va bene come ultimo esercizio per le gambe.",
+      note: "Fermati un secondo con le gambe tese" },
+    { id: "polpacci", cat: "gambe", role: "compl", p: "", name: "Calf raise in piedi", sets: 3, min: 10, max: 15, rest: "recupero 60 s", inc: "machine",
+      allena: "Polpacci: rendono più stabile la caviglia e aiutano corsa e salti.",
+      note: "Un secondo di pausa in basso, poi sali più in alto che puoi" },
+
+    { id: "panca", cat: "petto", role: "base", p: "spinta", name: "Panca piana con bilanciere", sets: 4, min: 4, max: 6, rest: "recupero 3 min", inc: "bar", start: 40,
+      allena: "Pettorali, deltoidi anteriori e tricipiti. È il fondamentale della forza nella parte alta del corpo.",
+      note: "Scapole strette, piedi a terra, bilanciere a metà petto" },
+    { id: "pancafermo", cat: "petto", role: "compl", p: "spinta", name: "Panca piana con fermo", sets: 3, min: 6, max: 8, rest: "recupero 2 min", inc: "bar", start: 35,
+      allena: "Pettorali e tricipiti nel punto più duro, la partenza dal petto: rende più forte la panca.",
+      note: "Fermo di 1 secondo con il bilanciere sul petto" },
+    { id: "pancamanubri", cat: "petto", role: "compl", p: "spinta", name: "Panca piana con manubri", sets: 3, min: 6, max: 10, rest: "recupero 2 min", inc: "db",
+      allena: "Pettorali con più escursione del bilanciere, più spalle e tricipiti; ogni braccio lavora da solo.",
+      note: "Segna i chili totali dei due manubri" },
+    { id: "inclinata", cat: "petto", role: "compl", p: "spinta", name: "Panca inclinata con manubri", sets: 3, min: 8, max: 10, rest: "recupero 90 s", inc: "db",
+      allena: "Parte alta del petto e deltoidi anteriori, poi tricipiti.",
+      note: "Schienale a circa 30°. Chili totali dei due manubri" },
+    { id: "dip", cat: "petto", role: "compl", p: "spinta", name: "Dip alle parallele", sets: 3, min: 6, max: 10, rest: "recupero 2 min", inc: "bw",
+      allena: "Parte bassa del petto, tricipiti e spalle, col peso del corpo. Con la zavorra diventa un esercizio di forza.",
+      note: "A corpo libero lascia vuoto il campo kg; con la zavorra segna i suoi chili" },
+
+    { id: "trazioni", cat: "schiena", role: "base", p: "tirata", name: "Trazioni alla sbarra", sets: 4, min: 4, max: 8, rest: "recupero 2 min e mezzo", inc: "bw",
+      allena: "Dorsali, romboidi e bicipiti, più la presa. È il fondamentale della tirata dall’alto.",
+      note: "Se non arrivi a 4, usa l’elastico o la lat machine. Il campo kg è per la zavorra" },
+    { id: "rematore", cat: "schiena", role: "base", p: "tirata", name: "Rematore con bilanciere", sets: 3, min: 6, max: 8, rest: "recupero 2 min", inc: "bar", start: 30,
+      allena: "Dorsali, romboidi, trapezi e deltoidi posteriori, con bicipiti e lombari. Bilancia la panca.",
+      note: "Busto inclinato di circa 45°, tira verso l’ombelico" },
+    { id: "latinv", cat: "schiena", role: "compl", p: "tirata", name: "Lat machine presa inversa stretta", sets: 3, min: 6, max: 8, rest: "recupero 2 min", inc: "machine", start: 40,
+      allena: "Dorsali e bicipiti, con un carico facile da regolare: prepara alle trazioni.",
+      note: "Porta la barra al petto con i gomiti verso i fianchi" },
+    { id: "lat", cat: "schiena", role: "compl", p: "tirata", name: "Lat machine presa larga", sets: 3, min: 8, max: 10, rest: "recupero 90 s", inc: "machine",
+      allena: "Dorsali, soprattutto la parte esterna che allarga la schiena, con romboidi e bicipiti.",
+      note: "Petto in fuori, barra davanti fino al mento o al petto" },
+    { id: "rematoremanubrio", cat: "schiena", role: "compl", p: "tirata", name: "Rematore con manubrio", sets: 3, min: 8, max: 10, rest: "recupero 90 s", inc: "db",
+      allena: "Dorsali, romboidi e deltoidi posteriori di un lato alla volta, con meno carico sulla schiena.",
+      note: "Ripetizioni per braccio. Un manubrio solo: segna il suo peso" },
+    { id: "pulley", cat: "schiena", role: "compl", p: "tirata", name: "Pulley basso", sets: 3, min: 8, max: 10, rest: "recupero 90 s", inc: "machine",
+      allena: "Il centro della schiena, cioè romboidi e trapezi, poi dorsali e bicipiti.",
+      note: "Busto fermo, stringi le scapole alla fine" },
+
+    { id: "military", cat: "spalle", role: "base", p: "spinta", name: "Military press con bilanciere", sets: 3, min: 6, max: 8, rest: "recupero 2 min e mezzo", inc: "bar", start: 20,
+      allena: "Deltoidi, soprattutto anteriori, e tricipiti; addome e glutei tengono il corpo fermo. È il fondamentale della spinta sopra la testa.",
+      note: "In piedi, glutei e addome contratti. Se il bilanciere vuoto da 20 kg è troppo, usane uno fisso più leggero" },
+    { id: "shoulder", cat: "spalle", role: "compl", p: "spinta", name: "Shoulder press con manubri da seduto", sets: 3, min: 8, max: 10, rest: "recupero 90 s", inc: "db",
+      allena: "Deltoidi anteriori e laterali e tricipiti; lo schienale toglie lavoro alla schiena.",
+      note: "Segna i chili totali dei due manubri" },
+    { id: "alzate", cat: "spalle", role: "compl", p: "", name: "Alzate laterali con manubri", sets: 3, min: 12, max: 15, rest: "recupero 60 s", inc: "db",
+      allena: "Deltoidi laterali, isolati: allargano le spalle e aiutano nelle spinte sopra la testa.",
+      note: "Gomiti appena piegati, sali fino all’altezza delle spalle" },
+    { id: "facepull", cat: "spalle", role: "compl", p: "", name: "Face pull al cavo", sets: 3, min: 12, max: 15, rest: "recupero 60 s", inc: "machine", start: 20,
+      allena: "Deltoidi posteriori e cuffia dei rotatori: tengono sane le spalle se fai tanta panca.",
+      note: "Corda verso la fronte, gomiti alti" },
+
+    { id: "presastretta", cat: "braccia", role: "compl", p: "spinta", name: "Panca presa stretta", sets: 3, min: 6, max: 8, rest: "recupero 2 min", inc: "bar",
+      allena: "Tricipiti e petto con carichi alti: rinforza la parte finale della panca.",
+      note: "Mani alla larghezza delle spalle, gomiti vicini al corpo" },
+    { id: "curlez", cat: "braccia", role: "compl", p: "", name: "Curl con bilanciere EZ", sets: 3, min: 8, max: 12, rest: "recupero 60 s", inc: "bar", start: 12.5,
+      allena: "Bicipiti e brachiale, con meno stress sui polsi del bilanciere dritto.",
+      note: "Peso totale, bilanciere compreso" },
+    { id: "curl", cat: "braccia", role: "compl", p: "", name: "Curl con manubri", sets: 3, min: 10, max: 12, rest: "recupero 60 s", inc: "db",
+      allena: "Bicipiti, un braccio alla volta, girando il polso mentre sali.",
+      note: "Segna i chili totali dei due manubri" },
+    { id: "pushdown", cat: "braccia", role: "compl", p: "", name: "Pushdown al cavo", sets: 3, min: 10, max: 12, rest: "recupero 60 s", inc: "machine",
+      allena: "Tricipiti, isolati, senza carico sui gomiti.",
+      note: "Gomiti fermi ai fianchi" },
+    { id: "french", cat: "braccia", role: "compl", p: "", name: "French press con bilanciere EZ", sets: 3, min: 8, max: 12, rest: "recupero 75 s", inc: "bar",
+      allena: "Tricipiti, soprattutto il capo lungo, che qui lavora in allungamento.",
+      note: "Gomiti fermi, porta il bilanciere verso la fronte" },
+
+    { id: "plank", cat: "core", role: "compl", p: "", name: "Plank", sets: 3, min: 30, max: 45, rest: "recupero 45 s", time: true,
+      allena: "Addome profondo e retto dell’addome: insegna a tenere il busto rigido, come sotto il bilanciere.",
+      note: "Glutei contratti, corpo in linea" },
+    { id: "ruota", cat: "core", role: "compl", p: "", name: "Ruota per addominali", sets: 3, min: 6, max: 10, rest: "recupero 60 s", inc: "bw",
+      allena: "Retto dell’addome, con i dorsali che lavorano in allungamento: uno degli esercizi più duri per l’addome.",
+      note: "Parti in ginocchio, la schiena non deve inarcarsi" },
+    { id: "leggraise", cat: "core", role: "compl", p: "", name: "Sollevamento gambe alla sbarra", sets: 3, min: 8, max: 12, rest: "recupero 60 s", inc: "bw",
+      allena: "Addome basso e flessori dell’anca, più la presa.",
+      note: "Senza dondolare; se è troppo duro sali con le ginocchia piegate" },
+    { id: "pallof", cat: "core", role: "compl", p: "", name: "Pallof press al cavo", sets: 3, min: 10, max: 12, rest: "recupero 45 s", inc: "machine",
+      allena: "Obliqui e addome profondo: allenano il busto a non ruotare.",
+      note: "Ripetizioni per lato, il busto resta fermo" }
+  ];
+  const LIB_MAP = {};
+  LIB.forEach((x) => { LIB_MAP[x.id] = x; });
+  const CAT_IDS = CATS.map((c) => c.id);
+  const INC_KEYS = ["bar", "bar5", "db", "machine", "plates", "bw"];
+  const REST_OPTS = ["recupero 45 s", "recupero 60 s", "recupero 75 s", "recupero 90 s", "recupero 2 min", "recupero 2 min e mezzo", "recupero 3 min", "recupero 4 min", "recupero 5 min"];
+  // Al massimo: esercizi per giorno, serie salvate per esercizio, esercizi in un allenamento.
+  const MAX_PLAN = 12;
+  const MAX_SETS = 10;
+  const MAX_EX = 40;
+  // Giorni della scheda: lettere dalla A alla J, ognuno con il suo colore.
+  const DAY_IDS = "ABCDEFGHIJ".split("");
+  const DAYID_RE = /^[A-J]$/;
+  const COLORS = [
+    { k: "rosso", n: "Rosso" }, { k: "blu", n: "Blu" }, { k: "verde", n: "Verde" }, { k: "viola", n: "Viola" }, { k: "arancio", n: "Arancione" },
+    { k: "turchese", n: "Turchese" }, { k: "rosa", n: "Rosa" }, { k: "marrone", n: "Marrone" }, { k: "ardesia", n: "Grigio" }, { k: "oliva", n: "Oliva" }
+  ];
+  const COLOR_KEYS = COLORS.map((c) => c.k);
+  function defaultColor(id) { return COLOR_KEYS[DAY_IDS.indexOf(id)] || "ardesia"; }
+  // Come è salvata la scheda: v1 una scheda A/B, v2 più schede A/B, v3 giorni liberi,
+  // v4 (quella di adesso) giorni liberi con la Scheda 1 tra le schede da scegliere.
+  const K_PLAN = "diario-scheda-v1";
+  const K_SCHEDE = "diario-schede-v2";
+  const K_PIANO = "diario-piano-v3";
+  const K_PIANO4 = "diario-piano-v4";
+  const MAX_SCHEDE = 30;
+  // La Scheda 2 com'era all'inizio: vale finché non cambi qualcosa.
+  const DEFAULT_SCHEDA = {
+    id: "s2", n: BLOCK, name: "Scheda " + BLOCK, start: BLOCK_START, weeks: BLOCK_WEEKS,
+    days: [{ id: "A", color: "rosso", items: PLAN.A }, { id: "B", color: "blu", items: PLAN.B }]
+  };
+  // La Scheda 1, quella di prima del 15 dicembre: si può riaprire per rivederne gli esercizi.
+  const DEFAULT_S1 = {
+    id: "s1", n: 1, name: "Scheda 1", start: "", weeks: 6,
+    days: [{ id: "A", color: "rosso", items: PLAN_V1.A }, { id: "B", color: "blu", items: PLAN_V1.B }]
+  };
+  // La tua scheda: null finché non cambi niente (vale la Scheda 2 qui sopra).
+  const planState = { data: null, pending: false, ready: false, store: null, timer: 0, inflight: false, fails: 0, retryTimer: 0, err: "" };
+  // Sezione Esercizi: giorno, vista (esercizi del giorno o consigliati), categoria, sostituzione in corso, opzioni aperte.
+  const ed = { day: "A", view: "list", cat: "gambe", swap: null, opt: false };
+  let defCache = null;
   // Un allenamento senza modifiche da un'ora si considera finito: si chiude da solo.
   const ACTIVE_MS = 60 * 60 * 1000;
   // Pausa dopo l'ultimo tasto prima di salvare online.
@@ -729,30 +1009,39 @@ textarea {
     if (typeof v === "number" && Number.isFinite(v)) return numStr(v);
     return "";
   }
+  // Ogni esercizio si riconosce dal suo id, qualunque sia la scheda: cambiando esercizi non si perde nessun dato.
+  function exIds(obj) {
+    if (!obj || typeof obj !== "object" || Array.isArray(obj)) return [];
+    return Object.keys(obj).filter((k) => ID_RE.test(k) && Array.isArray(obj[k])).slice(0, MAX_EX);
+  }
+  function isTimeEx(id, rows) {
+    const d = defsMap()[id];
+    if (d) return !!d.time;
+    return Array.isArray(rows) && rows.some((v) => v && typeof v === "object" && v.sec != null && v.reps == null);
+  }
   function sanitizeValues(day, raw) {
     const out = {};
-    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
-    PLAN_ALL[day].forEach((ex) => {
-      const arr = raw[ex.id];
-      if (!Array.isArray(arr)) return;
+    exIds(raw).forEach((id) => {
+      const arr = raw[id];
+      const time = isTimeEx(id, arr);
       const rows = [];
-      for (let s = 0; s < Math.min(arr.length, ex.sets); s++) {
+      for (let s = 0; s < Math.min(arr.length, MAX_SETS); s++) {
         const v = arr[s] && typeof arr[s] === "object" ? arr[s] : {};
-        rows.push(ex.time ? { sec: cleanStr(v.sec) } : { kg: cleanStr(v.kg), reps: cleanStr(v.reps) });
+        rows.push(time ? { sec: cleanStr(v.sec) } : { kg: cleanStr(v.kg), reps: cleanStr(v.reps) });
       }
-      out[ex.id] = rows;
+      out[id] = rows;
     });
     return out;
   }
   function sanitizeEntries(day, entries) {
     const out = {};
-    if (!entries || typeof entries !== "object") return out;
-    PLAN_ALL[day].forEach((ex) => {
-      const arr = Array.isArray(entries[ex.id]) ? entries[ex.id].slice(0, ex.sets) : [];
+    exIds(entries).forEach((id) => {
+      const arr = entries[id].slice(0, MAX_SETS);
+      const time = isTimeEx(id, arr);
       const sets = [];
       arr.forEach((st) => {
         if (!st || typeof st !== "object") return;
-        if (ex.time) {
+        if (time) {
           const sec = Number(st.sec);
           if (Number.isFinite(sec) && sec > 0 && sec <= 3600) sets.push({ sec: Math.round(sec) });
         } else {
@@ -763,17 +1052,16 @@ textarea {
           }
         }
       });
-      if (sets.length) out[ex.id] = sets;
+      if (sets.length) out[id] = sets;
     });
     return out;
   }
   function valuesFromEntries(day, entries) {
     const out = {};
     const clean = sanitizeEntries(day, entries);
-    PLAN_ALL[day].forEach((ex) => {
-      const sets = clean[ex.id];
-      if (!sets) return;
-      out[ex.id] = sets.map((st) => ex.time
+    Object.keys(clean).forEach((id) => {
+      const time = isTimeEx(id, clean[id]);
+      out[id] = clean[id].map((st) => time
         ? { sec: String(st.sec) }
         : { kg: st.kg == null ? "" : numStr(st.kg), reps: String(st.reps) });
     });
@@ -781,12 +1069,13 @@ textarea {
   }
   function entriesFromValues(day, values) {
     const entries = {};
-    PLAN_ALL[day].forEach((ex) => {
-      const vals = Array.isArray(values && values[ex.id]) ? values[ex.id].slice(0, ex.sets) : [];
+    exIds(values).forEach((id) => {
+      const vals = values[id].slice(0, MAX_SETS);
+      const time = isTimeEx(id, vals);
       const sets = [];
       vals.forEach((v) => {
         if (!v) return;
-        if (ex.time) {
+        if (time) {
           const sec = toInt(v.sec);
           if (sec > 0 && sec <= 3600) sets.push({ sec: sec });
         } else {
@@ -795,7 +1084,7 @@ textarea {
           if (reps > 0 && reps <= 300) sets.push({ kg: (kg >= 0 && kg <= 1000) ? kg : null, reps: reps });
         }
       });
-      if (sets.length) entries[ex.id] = sets;
+      if (sets.length) entries[id] = sets;
     });
     return entries;
   }
@@ -822,7 +1111,7 @@ textarea {
 
   /* ---------- la scheda che stai compilando ---------- */
   function emptyForm() {
-    return { sessionId: null, scheda: BLOCK, sforzo: 0, createdAt: 0, updatedAt: 0, date: "", values: {}, notes: "", rev: 0, savedRev: 0 };
+    return { sessionId: null, scheda: activeN(), sforzo: 0, createdAt: 0, updatedAt: 0, date: "", values: {}, notes: "", rev: 0, savedRev: 0 };
   }
   function formHasData(f) {
     if (!f) return false;
@@ -837,7 +1126,7 @@ textarea {
     const f = emptyForm();
     if (!x || typeof x !== "object") return f;
     f.sessionId = typeof x.sessionId === "string" && ID_RE.test(x.sessionId) ? x.sessionId : null;
-    f.scheda = Number.isFinite(x.scheda) ? x.scheda : (f.sessionId ? 1 : BLOCK);
+    f.scheda = Number.isFinite(x.scheda) ? x.scheda : (f.sessionId ? 1 : activeN());
     f.sforzo = Number.isInteger(x.sforzo) && x.sforzo >= 1 && x.sforzo <= 10 ? x.sforzo : 0;
     f.createdAt = Number.isFinite(x.createdAt) ? x.createdAt : 0;
     f.updatedAt = Number.isFinite(x.updatedAt) ? x.updatedAt : 0;
@@ -851,23 +1140,25 @@ textarea {
   function ensureSession(f) {
     if (f.sessionId) return;
     f.sessionId = newId();
-    f.scheda = BLOCK;
+    f.scheda = activeN();
     f.createdAt = Date.now();
     if (!f.date) f.date = todayISO();
   }
   function buildDoc(day, f, status) {
     const values = sanitizeValues(day, f.values);
+    const entries = entriesFromValues(day, values);
+    const nomi = namesFor(entries);
     return Object.assign({
       day: day,
-      scheda: f.scheda || BLOCK,
+      scheda: f.scheda || activeN(),
       date: validDate(f.date) || todayISO(),
       createdAt: f.createdAt || Date.now(),
       updatedAt: f.updatedAt || Date.now(),
       status: status,
       notes: String(f.notes || "").trim().slice(0, 2000),
-      entries: entriesFromValues(day, values),
+      entries: entries,
       values: values
-    }, f.sforzo ? { sforzo: f.sforzo } : {});
+    }, f.sforzo ? { sforzo: f.sforzo } : {}, nomi ? { nomi: nomi } : {});
   }
 
   /* ---------- stato ---------- */
@@ -883,7 +1174,10 @@ textarea {
     readErr: "",
     unsub: null,
     store: null,
-    forms: { A: emptyForm(), B: emptyForm() },
+    // Una bozza per ogni giorno, creata quando serve.
+    forms: {},
+    // Il giorno mostrato dalla prima scheda in alto.
+    day: "A",
     closedIds: new Set(),
     notes: {},
     recovered: []
@@ -891,7 +1185,13 @@ textarea {
   // Coda di invio: per ogni allenamento, l'ultima versione da salvare online (o da cancellare).
   const outbox = new Map();
   const inflight = new Set();
-  const formTimers = { A: 0, B: 0 };
+  const formTimers = {};
+  function isDay(t) { return typeof t === "string" && DAYID_RE.test(t); }
+  function formOf(day) {
+    if (!state.forms[day]) state.forms[day] = emptyForm();
+    return state.forms[day];
+  }
+  function anyFormTimer() { return Object.keys(formTimers).some((k) => formTimers[k]); }
   const sync = { fails: 0, retryTimer: 0, blocked: "", slow: false, slowTimer: 0, savedAt: 0, waiting: false };
   let seq = 0;
   let persistTimer = 0;
@@ -914,14 +1214,15 @@ textarea {
     const raw = ls.get(K_STATE, null);
     const recovered = [];
     if (raw && typeof raw === "object" && raw.v === 2) {
-      ["A", "B"].forEach((d) => { state.forms[d] = sanitizeForm(d, raw.forms && raw.forms[d]); });
+      const rf = raw.forms && typeof raw.forms === "object" ? raw.forms : {};
+      Object.keys(rf).filter((d) => DAYID_RE.test(d)).forEach((d) => { state.forms[d] = sanitizeForm(d, rf[d]); });
       if (Array.isArray(raw.outbox)) {
         raw.outbox.forEach((pair) => {
           if (!Array.isArray(pair) || typeof pair[0] !== "string" || !ID_RE.test(pair[0])) return;
           const e = pair[1] || {};
           if (e.op === "del") {
             outbox.set(pair[0], { op: "del", day: null, rev: 0, seq: ++seq });
-          } else if (e.op === "put" && (e.day === "A" || e.day === "B")) {
+          } else if (e.op === "put" && DAYID_RE.test(e.day)) {
             const doc = sanitizeDoc(e.day, e.doc);
             if (doc) outbox.set(pair[0], { op: "put", day: e.day, rev: Number(e.rev) || 0, doc: doc, seq: ++seq });
           }
@@ -953,7 +1254,7 @@ textarea {
 
   /* ---------- allenamenti salvati ---------- */
   function validSession(s) {
-    return !!s && typeof s.id === "string" && (s.day === "A" || s.day === "B") &&
+    return !!s && typeof s.id === "string" && DAYID_RE.test(s.day) &&
       !!validDate(s.date) && !!s.entries && typeof s.entries === "object";
   }
   function sortSessions(list) {
@@ -976,7 +1277,7 @@ textarea {
     });
     state.sorted = sortSessions(Array.from(map.values()).filter(validSession));
     adoptActive();
-    if (state.tab === "H") renderHistory(); else if (state.tab === "S") renderHealthDyn(); else updateHints();
+    if (state.tab === "storico") renderHistory(); else if (state.tab === "salute") renderHealthDyn(); else updateHints();
     renderSync();
     closeStaleServer();
     updateWelcome();
@@ -984,14 +1285,14 @@ textarea {
   // Se la scheda è vuota ma online c'è un allenamento in corso (altro telefono, memoria cancellata), lo riprende.
   function adoptActive() {
     if (!state.loaded) return;
-    ["A", "B"].forEach((day) => {
-      const f = state.forms[day];
+    dayIds().forEach((day) => {
+      const f = formOf(day);
       if (f.sessionId || formHasData(f) || formTimers[day]) return;
-      const s = state.sorted.find((x) => x.day === day && isActiveDoc(x) && (x.scheda || 1) === BLOCK);
+      const s = state.sorted.find((x) => x.day === day && isActiveDoc(x) && (x.scheda || 1) === activeN());
       if (!s) return;
       const nf = emptyForm();
       nf.sessionId = s.id;
-      nf.scheda = BLOCK;
+      nf.scheda = activeN();
       nf.sforzo = Number.isInteger(s.sforzo) && s.sforzo >= 1 && s.sforzo <= 10 ? s.sforzo : 0;
       nf.createdAt = Number(s.createdAt) || Date.now();
       nf.updatedAt = Number(s.updatedAt) || Date.now();
@@ -1024,17 +1325,53 @@ textarea {
     const k = sets.map((s) => Number(s.kg)).filter((v) => Number.isFinite(v) && v > 0);
     return k.length ? Math.max.apply(null, k) : null;
   }
+  // Cambio scheda: il carico di partenza viene dal massimale stimato dell'ultima volta,
+  // per arrivare in cima al nuovo range di ripetizioni lasciandone 1–2 in canna.
+  function carryKg(ex, last) {
+    if (ex.time || ex.inc === "bw" || !last || !Array.isArray(last.sets)) return null;
+    const rir = last.sforzo ? Math.min(3, 10 - last.sforzo) : 0;
+    let best = 0;
+    last.sets.forEach((st) => {
+      const kg = Number(st.kg);
+      const r = Number(st.reps);
+      if (!(kg > 0 && r >= 1 && r <= 12)) return;
+      const v = est1rm(kg, Math.min(12, r + rir));
+      if (v > best) best = v;
+    });
+    if (!best) return null;
+    const step = KG_STEP[ex.inc] || 2.5;
+    const kg = Math.floor(best / est1rm(1, Math.min(15, ex.max + 2)) / step + 1e-6) * step;
+    return kg > 0 ? Math.round(kg * 100) / 100 : null;
+  }
   function nudgeInfo(ex, last) {
-    if (!last || last.block !== BLOCK) {
-      if (ex.time || ex.start == null) return null;
+    const cur = activeN();
+    if (!last || last.block !== cur) {
+      if (ex.time) return null;
+      const lead = last ? "Nuova scheda" : "Prima volta";
+      const ck = last ? carryKg(ex, last) : null;
+      if (ex.start != null && (ck == null || last.block < cur)) {
+        return {
+          kind: "start", kg: ex.start, reps: ex.max,
+          text: lead + ": parti da " + fmtNum(ex.start) + " kg per " + repsText(ex) + " ripetizioni, lasciandone 1–2 in canna."
+        };
+      }
+      if (ck != null) {
+        return {
+          kind: "start", kg: ck, reps: ex.max,
+          text: "Nuova scheda: in base all’ultima volta parti da " + fmtNum(ck) + " kg per " + repsText(ex) + " ripetizioni, lasciandone 1–2 in canna."
+        };
+      }
+      // Nessun dato da cui partire: indicazione generale.
       return {
-        kind: "start", kg: ex.start, reps: ex.max,
-        text: (last ? "Nuova scheda" : "Prima volta") + ": parti da " + fmtNum(ex.start) + " kg per " + repsText(ex) + " ripetizioni, lasciandone 1–2 in canna."
+        kind: "first",
+        text: lead + ": " + (ex.inc === "bw"
+          ? "a corpo libero lascia vuoto il campo kg. Quando fai " + ex.max + " ripetizioni in tutte le serie, aggiungi 2,5 kg di zavorra."
+          : "scegli un carico con cui fai " + repsText(ex) + " ripetizioni lasciandone 1–2 in canna.")
       };
     }
     const sets = last.sets;
     const when = last.date === todayISO() ? "la prossima volta" : "oggi";
-    if (!ex.time && last.prev && last.prev.block === BLOCK) {
+    if (!ex.time && last.prev && last.prev.block === cur) {
       const k1 = topKg(sets);
       const k0 = topKg(last.prev.sets);
       const miss = (arr) => arr.some((st) => Number(st.reps) < ex.min);
@@ -1073,7 +1410,7 @@ textarea {
     outbox.set(id, { op: "del", day: null, rev: 0, seq: ++seq });
   }
   function markSaved(id, rev) {
-    ["A", "B"].forEach((d) => {
+    Object.keys(state.forms).forEach((d) => {
       const f = state.forms[d];
       if (f.sessionId === id && rev > f.savedRev) f.savedRev = rev;
     });
@@ -1149,10 +1486,11 @@ textarea {
     sync.blocked = "";
     sync.fails = 0;
     pump();
+    kickPlan();
   }
   // Ogni modifica: copia subito sul telefono, invio online dopo una breve pausa.
   function touch(day) {
-    const f = state.forms[day];
+    const f = formOf(day);
     f.rev += 1;
     f.updatedAt = Date.now();
     if (formHasData(f)) ensureSession(f);
@@ -1164,7 +1502,7 @@ textarea {
   function commitForm(day) {
     clearTimeout(formTimers[day]);
     formTimers[day] = 0;
-    const f = state.forms[day];
+    const f = formOf(day);
     if (!f.sessionId) { persistSoon(); renderSync(); return; }
     if (formHasData(f)) {
       enqueuePut(day, f, "in_corso");
@@ -1179,14 +1517,14 @@ textarea {
     pump();
   }
   function flushForms() {
-    ["A", "B"].forEach((d) => { if (formTimers[d]) commitForm(d); });
+    Object.keys(formTimers).forEach((d) => { if (formTimers[d]) commitForm(d); });
   }
   // Dopo un'ora senza modifiche l'allenamento si chiude da solo, con le serie vuote stimate.
   function checkStale() {
     const now = Date.now();
     let changed = false;
     const done = [];
-    ["A", "B"].forEach((day) => {
+    Object.keys(state.forms).forEach((day) => {
       const f = state.forms[day];
       if (!f.updatedAt || now - f.updatedAt <= ACTIVE_MS) return;
       const r = autoCloseForm(day, "auto");
@@ -1195,7 +1533,7 @@ textarea {
     });
     if (changed) {
       persist();
-      if (state.tab === "A" || state.tab === "B") renderDay(state.tab);
+      if (isDay(state.tab)) renderDay(state.tab);
       refreshSessions();
       pump();
       if (done.length) toast(closeMsg(done[0], "auto"));
@@ -1213,7 +1551,7 @@ textarea {
           " e li sto salvando. Controlla la data e, quando hai finito, tocca «Fine allenamento».</div>";
       }
       if (k === "welcome") {
-        return '<div class="note"><b>Porta qui i tuoi allenamenti.</b> Nel diario dentro Claude apri lo <b>Storico</b> e aspetta che compaiano, poi vai in <b>Salute</b> e tocca «Copia i dati per la web app». Torna qui e incollali.' +
+        return '<div class="note"><b>Porta qui i tuoi allenamenti.</b> Nel diario dentro Claude apri lo <b>Storico</b> e aspetta che compaiano, poi vai in <b>Salute</b>, apri «Porta i dati nella web app» e tocca «Copia i dati per la web app». Torna qui e incollali.' +
           '<div class="note-acts"><button class="ghost" type="button" data-note="import">Incolla i dati</button>' +
           '<button class="ghost" type="button" data-note="later">Non ora</button></div></div>';
       }
@@ -1227,7 +1565,9 @@ textarea {
     if (sync.blocked) return { kind: "error", text: sync.blocked, retry: true };
     if (sync.retryTimer) return { kind: "warn", text: "Non ancora salvato: manca la connessione. Riprovo da solo.", retry: true };
     if (sync.slow) return { kind: "warn", text: "Connessione lenta: sto ancora salvando…" };
-    if (outbox.size || inflight.size || formTimers.A || formTimers.B) return { kind: "busy", text: "Salvataggio…" };
+    if (planState.err) return { kind: "error", text: planState.err, retry: true };
+    if (planState.retryTimer) return { kind: "warn", text: "Scheda non ancora salvata online: manca la connessione. Riprovo da solo.", retry: true };
+    if (outbox.size || inflight.size || anyFormTimer() || planState.inflight || planState.timer) return { kind: "busy", text: "Salvataggio…" };
     if (sync.savedAt) return { kind: "ok", text: (local ? "Salvato sul telefono alle " : "Tutto salvato alle ") + hhmm(sync.savedAt) };
     return { kind: "idle", text: "Si salva da solo mentre scrivi" };
   }
@@ -1245,7 +1585,7 @@ textarea {
     const waiting = !!(sync.retryTimer || sync.blocked || sync.slow);
     if (waiting !== sync.waiting) {
       sync.waiting = waiting;
-      if (state.tab === "H") renderHistory();
+      if (state.tab === "storico") renderHistory();
     }
   }
   let toastTimer = 0;
@@ -1257,15 +1597,26 @@ textarea {
   }
 
   /* ---------- rendering ---------- */
+  // La prima scheda in alto è il giorno: porta la lettera e il colore del giorno scelto.
   function renderTabs() {
+    if (!dayOf(state.day)) state.day = firstDay();
     tabsEl.querySelectorAll("[data-tab]").forEach((b) => {
-      const on = b.dataset.tab === state.tab;
+      const isDayTab = b.dataset.tab === "day";
+      const on = isDayTab ? isDay(state.tab) : b.dataset.tab === state.tab;
+      if (isDayTab) {
+        b.dataset.day = state.day;
+        const label = "Giorno " + state.day;
+        if (b.textContent !== label) b.textContent = label;
+      }
       b.setAttribute("aria-selected", on ? "true" : "false");
       b.tabIndex = on ? 0 : -1;
     });
   }
   function renderView() {
-    if (state.tab === "H") renderHistory(); else if (state.tab === "S") renderHealth(); else renderDay(state.tab);
+    if (state.tab === "storico") renderHistory();
+    else if (state.tab === "salute") renderHealth();
+    else if (state.tab === "esercizi") renderEditor();
+    else renderDay(state.tab);
   }
   function field(ex, s, f, mode, label, value) {
     return '<input type="text" data-ex="' + ex.id + '" data-set="' + s + '" data-f="' + f + '" inputmode="' + mode +
@@ -1291,23 +1642,32 @@ textarea {
       "</section>";
   }
   function renderDay(day) {
-    const f = state.forms[day];
+    const f = formOf(day);
+    const list = planFor(day);
     view.dataset.day = day;
     view.dataset.v = day;
     view.setAttribute("aria-label", "Giorno " + day);
-    view.innerHTML =
+    const top = (days().length > 1 ? dayPlatesHTML(day, "goday", false) : "") +
       '<div class="head"><h2 class="title">Giorno ' + day + "</h2>" +
-      '<label class="date">Data<input type="date" id="date" value="' + esc(f.date || todayISO()) + '"></label></div>' +
-      '<p class="block-line">' + esc(blockText()) + "</p>" +
+      (list.length ? '<label class="date">Data<input type="date" id="date" value="' + esc(f.date || todayISO()) + '"></label>' : "") + "</div>" +
+      '<div class="block-row"><span>' + esc(blockText()) + '</span><button class="ghost" type="button" data-edit="' + day + '">Cambia esercizi</button></div>';
+    if (!list.length) {
+      view.innerHTML = top +
+        '<section class="card empty-day"><h3>Il Giorno ' + day + " non ha ancora esercizi</h3>" +
+        '<p class="sub">Sceglili nella sezione Esercizi: poi qui segni chili e ripetizioni.</p>' +
+        '<button class="primary" type="button" data-edit="' + day + '">Scegli gli esercizi</button></section>';
+      return;
+    }
+    view.innerHTML = top +
       '<div class="rdb" id="rdb" hidden></div>' +
       '<p class="intro" id="intro" hidden>Il primo allenamento fa da riferimento: dalla volta dopo, sotto ogni esercizio, trovi cosa hai fatto e quando aumentare il carico.</p>' +
-      '<div class="sheet">' + PLAN[day].map((ex, i) => exHTML(ex, i, f)).join("") + "</div>" +
+      '<div class="sheet">' + list.map((ex, i) => exHTML(ex, i, f)).join("") + "</div>" +
       '<label class="field-label" for="sessnotes">Note</label>' +
       '<textarea id="sessnotes" rows="3" maxlength="2000" placeholder="Com’è andata? Sensazioni, dolori, cosa cambiare la prossima volta">' + esc(f.notes) + "</textarea>" +
       effortHTML(f) +
       '<button class="primary" id="finish" type="button">Fine allenamento</button>' +
-      '<p class="help">Si salva da solo mentre scrivi. Quando hai finito tocca «Fine allenamento». Se te ne vai senza farlo, dopo un’ora senza modifiche l’allenamento si chiude da solo: negli esercizi iniziati le serie lasciate vuote prendono i valori della serie prima.</p>' +
-      '<div class="row-end"><button class="ghost" id="clear" type="button">Svuota la scheda</button></div>';
+      '<p class="help">Si salva da solo mentre scrivi. Se non tocchi «Fine allenamento», si chiude da solo dopo un’ora senza modifiche e le serie lasciate vuote copiano quella prima.</p>' +
+      '<div class="row-end"><button class="ghost" id="clear" type="button">Svuota il giorno</button></div>';
     updateHints();
   }
   function rerenderKeepFocus(day) {
@@ -1337,13 +1697,13 @@ textarea {
     });
   }
   function updateHints() {
-    if (state.tab !== "A" && state.tab !== "B") return;
+    if (!isDay(state.tab)) return;
     const day = state.tab;
-    const exclude = state.forms[day].sessionId;
+    const exclude = formOf(day).sessionId;
     const intro = document.getElementById("intro");
     if (intro) intro.hidden = !(state.loaded && !state.sorted.some((s) => s.id !== exclude && hasContent(s)));
     renderDayBanner();
-    PLAN[day].forEach((ex) => {
+    planFor(day).forEach((ex) => {
       const box = view.querySelector('[data-last="' + ex.id + '"]');
       if (!box) return;
       const last = lastFor(ex.id, exclude);
@@ -1352,11 +1712,11 @@ textarea {
       const nudge = adjustNudge(info, ex, last);
       const chips = last ? last.sets.map((st) => '<span class="chip">' + esc(fmtSet(st, ex)) + "</span>").join("") : "";
       box.innerHTML = (last ? '<div class="last-row"><span>Ultima volta, ' + esc(shortDate(last.date)) + "</span>" + chips + "</div>" : "") +
-        (nudge ? '<p class="nudge">' + esc(nudge) + "</p>" : "");
+        (nudge ? '<p class="nudge' + (info && info.kind === "first" ? " soft" : "") + '">' + esc(nudge) + "</p>" : "");
     });
   }
   function sessionHTML(s) {
-    const day = s.day === "B" ? "B" : "A";
+    const day = DAYID_RE.test(s.day) ? s.day : "A";
     const rows = sessionPlan(s).map((ex) => {
       const sets = cleanSets(s.entries[ex.id]);
       if (!sets.length) return "";
@@ -1371,7 +1731,7 @@ textarea {
     const estNote = s.stimate && Object.keys(s.stimate).length ? '<p class="sess-notes">Serie tratteggiate: stimate dalla serie prima.</p>' : "";
     return '<article class="sess" data-day="' + day + '">' +
       '<header class="sess-head"><span class="plate" role="img" aria-label="Giorno ' + day + '">' + day + "</span>" +
-      '<div class="sess-title"><h3>' + esc(longDate(s.date)) + "</h3>" + badge + effBadge(s) + "</div></header>" + rows + estNote + notes + empty +
+      '<div class="sess-title"><h3>' + esc(longDate(s.date)) + "</h3>" + badge + effBadge(s) + schedaBadge(s) + "</div></header>" + rows + estNote + notes + empty +
       '<div class="row-end"><button class="ghost" type="button" data-del="' + esc(s.id) + '">Elimina</button></div>' +
       "</article>";
   }
@@ -1383,21 +1743,21 @@ textarea {
     } else if (!list.length && state.readFailed) {
       body = '<p class="intro">Gli allenamenti salvati non sono leggibili in questo momento.</p>';
     } else if (!list.length) {
-      body = '<div class="empty" data-day="A"><p>Ancora nessun allenamento salvato. Compila il Giorno A o il Giorno B: si salva da solo mentre scrivi.</p>' +
-        '<button class="primary" type="button" data-go="A">Vai al Giorno A</button></div>';
+      body = '<div class="empty" data-day="' + firstDay() + '"><p>Ancora nessun allenamento salvato. Apri un giorno e segna le serie: si salva da solo mentre scrivi.</p>' +
+        '<button class="primary" type="button" data-go="' + firstDay() + '">Vai al Giorno ' + firstDay() + "</button></div>";
     } else {
       body = '<div class="sheet">' + list.map(sessionHTML).join("") + "</div>";
     }
     const count = list.length ? '<span class="count">' + (list.length === 1 ? "1 allenamento" : list.length + " allenamenti") + "</span>" : "";
     const listEl = document.getElementById("hlist");
     const countEl = document.getElementById("hcount");
-    if (view.dataset.v === "H" && listEl && countEl) {
+    if (view.dataset.v === "storico" && listEl && countEl) {
       listEl.innerHTML = body;
       countEl.innerHTML = count;
       return;
     }
     delete view.dataset.day;
-    view.dataset.v = "H";
+    view.dataset.v = "storico";
     view.setAttribute("aria-label", "Storico");
     view.innerHTML = '<div class="head"><h2 class="title">Storico</h2><span id="hcount">' + count + "</span></div>" +
       '<div id="hlist">' + body + "</div>" + dataCardHTML();
@@ -1406,35 +1766,45 @@ textarea {
   /* ---------- azioni ---------- */
   function selectTab(t, byUser) {
     if (byUser) state.tabPicked = true;
-    if (state.tab === t) return;
+    if (t === "day") t = dayOf(state.day) ? state.day : firstDay();
+    if (isDay(t)) {
+      if (!dayOf(t)) t = firstDay();
+      state.day = t;
+    }
+    if (state.tab === t) { renderTabs(); return; }
     state.tab = t;
     checkStale();
     renderTabs();
     renderView();
     window.scrollTo(0, 0);
   }
+  // Giorni con un allenamento iniziato, dal più recente.
+  function openDays() {
+    return dayIds().filter((d) => state.forms[d] && formHasData(state.forms[d]))
+      .sort((x, y) => state.forms[y].updatedAt - state.forms[x].updatedAt);
+  }
   function pickInitialTab() {
-    const withData = ["A", "B"].filter((d) => formHasData(state.forms[d]));
-    if (!withData.length) return "A";
-    return withData.sort((x, y) => state.forms[y].updatedAt - state.forms[x].updatedAt)[0];
+    const open = openDays();
+    return open.length ? open[0] : firstDay();
   }
   function maybeAutoTab() {
     if (state.autoTabDone) return;
     state.autoTabDone = true;
-    if (state.tabPicked || state.tab === "H" || state.tab === "S") return;
+    if (state.tabPicked || !isDay(state.tab)) return;
     const a = document.activeElement;
     if (a && view.contains(a) && a.matches("input, textarea")) return;
-    const open = ["A", "B"].filter((d) => formHasData(state.forms[d]))
-      .sort((x, y) => state.forms[y].updatedAt - state.forms[x].updatedAt);
+    const open = openDays();
     let next;
     if (open.length) {
       next = open[0];
     } else {
+      // Il giorno dopo quello dell'ultimo allenamento: A, B, C… e poi di nuovo A.
       const last = state.sorted.find(hasContent);
       if (!last) return;
-      next = last.day === "A" ? "B" : "A";
+      const ids = dayIds();
+      next = ids[(ids.indexOf(last.day) + 1) % ids.length] || ids[0];
     }
-    if (next !== state.tab) { state.tab = next; renderTabs(); renderView(); }
+    if (next && next !== state.tab) { state.tab = next; state.day = next; renderTabs(); renderView(); }
   }
   function armOrRun(b, armedText, fn) {
     if (b.dataset.armed === "1") {
@@ -1455,7 +1825,7 @@ textarea {
   }
   function onFinish() {
     const day = state.tab;
-    const f = state.forms[day];
+    const f = formOf(day);
     if (!formHasEntries(day, f)) {
       toast("Scrivi almeno una serie con le ripetizioni, poi tocca «Fine allenamento».");
       return;
@@ -1479,7 +1849,7 @@ textarea {
   }
   function onClear() {
     const day = state.tab;
-    const f = state.forms[day];
+    const f = formOf(day);
     clearTimeout(formTimers[day]);
     formTimers[day] = 0;
     if (f.sessionId) {
@@ -1497,7 +1867,7 @@ textarea {
     if (typeof id !== "string" || !ID_RE.test(id)) return;
     enqueueDel(id);
     state.closedIds.add(id);
-    ["A", "B"].forEach((d) => {
+    Object.keys(state.forms).forEach((d) => {
       if (state.forms[d].sessionId === id) {
         clearTimeout(formTimers[d]);
         formTimers[d] = 0;
@@ -1518,23 +1888,23 @@ textarea {
   tabsEl.addEventListener("keydown", (e) => {
     if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
     e.preventDefault();
-    const order = ["A", "B", "H", "S"];
-    const i = order.indexOf(state.tab);
+    const order = ["day", "esercizi", "storico", "salute"];
+    const i = order.indexOf(isDay(state.tab) ? "day" : state.tab);
     const next = order[(i + (e.key === "ArrowRight" ? 1 : order.length - 1)) % order.length];
     selectTab(next, true);
     const nb = tabsEl.querySelector('[data-tab="' + next + '"]');
     if (nb) nb.focus();
   });
   function onFieldChange(e) {
-    if (state.tab !== "A" && state.tab !== "B") return;
+    if (!isDay(state.tab)) return;
     if (!e.target || !e.target.isConnected) return;
     const t = e.target;
     const day = state.tab;
-    const f = state.forms[day];
+    const f = formOf(day);
     if (t.matches("input[data-ex]")) {
       const exId = t.dataset.ex;
       const s = Number(t.dataset.set);
-      const ex = PLAN[day].find((x) => x.id === exId);
+      const ex = planFor(day).find((x) => x.id === exId);
       if (!ex || !(s >= 0 && s < ex.sets)) return;
       if (!Array.isArray(f.values[exId])) f.values[exId] = [];
       const arr = f.values[exId];
@@ -1574,11 +1944,25 @@ textarea {
     if (b.dataset.del) { armOrRun(b, "Tocca di nuovo per eliminare", () => onDelete(b.dataset.del)); return; }
     if (b.dataset.go) { selectTab(b.dataset.go, true); return; }
     if (b.dataset.eff) { setEffort(Number(b.dataset.eff)); return; }
+    if (b.dataset.goday) { selectTab(b.dataset.goday, true); return; }
+    if (b.dataset.edit) { openEditor(b.dataset.edit); return; }
+    if (state.tab === "esercizi" && onEditorClick(b)) return;
     if (b.dataset.h) onHealthAction(b.dataset.h);
+  });
+  view.addEventListener("change", onEditorChange);
+  view.addEventListener("change", (e) => {
+    const t = e.target;
+    if (t && t.matches && t.matches("select[data-sch]")) switchScheda(t.value);
+  });
+  view.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || state.tab !== "esercizi" || !e.target.matches("input[data-ef], #cname")) return;
+    e.preventDefault();
+    if (e.target.id === "cname") addCustom(); else e.target.blur();
   });
   syncRetry.addEventListener("click", () => { flushForms(); kick(); });
   window.addEventListener("online", () => {
-    if (outbox.size || formTimers.A || formTimers.B) { flushForms(); kick(); }
+    if (outbox.size || anyFormTimer()) { flushForms(); kick(); }
+    else if (planState.pending) kickPlan();
   });
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "hidden") {
@@ -1589,6 +1973,7 @@ textarea {
     checkStale();
     if (state.store && state.readFailed && state.readErr === "unavailable") subscribe();
     if (outbox.size && !inflight.size) kick();
+    else if (planState.pending && !planState.inflight) kickPlan();
   });
   window.addEventListener("pagehide", () => { flushForms(); persist(); });
 
@@ -2135,25 +2520,24 @@ textarea {
   function weekInfo() {
     const today = todayISO();
     const monday = addDays(today, -((parseISO(today).getDay() + 6) % 7));
-    const days = [];
+    const week = [];
     for (let i = 0; i < 7; i++) {
       const iso = addDays(monday, i);
       const sess = state.sorted.filter((s) => s.date === iso && hasContent(s));
       const d = hDay(iso);
-      days.push({
+      week.push({
         iso: iso,
-        a: sess.some((s) => s.day === "A"),
-        b: sess.some((s) => s.day === "B"),
+        ds: Array.from(new Set(sess.map((s) => s.day))).sort(),
         w: !!(d && Array.isArray(d.w) && d.w.some((x) => x.forza)),
         future: iso > today,
         today: iso === today
       });
     }
     return {
-      days: days,
-      done: days.filter((x) => x.a || x.b || x.w).length,
-      nDiario: days.filter((x) => x.a || x.b).length,
-      nWatch: days.filter((x) => x.w).length
+      days: week,
+      done: week.filter((x) => x.ds.length || x.w).length,
+      nDiario: week.filter((x) => x.ds.length).length,
+      nWatch: week.filter((x) => x.w).length
     };
   }
   function trainDays28() {
@@ -2250,19 +2634,38 @@ textarea {
     const nk = nextKg(ex, last);
     return nk == null ? last.sets : last.sets.map(() => ({ kg: nk, reps: ex.min }));
   }
-  // Ogni allenamento si legge con la scheda con cui è stato fatto.
+  // Ogni allenamento si legge nell'ordine della sua scheda; gli esercizi tolti nel frattempo vengono dopo.
   function sessionPlan(s) {
-    const day = s.day === "B" ? "B" : "A";
-    const own = ((s.scheda || 1) === BLOCK ? PLAN : PLAN_V1)[day];
-    return own.concat(PLAN_ALL[day].filter((x) => !own.some((y) => y.id === x.id)));
+    const day = DAYID_RE.test(s.day) ? s.day : "A";
+    const n = s.scheda || 1;
+    const sch = schedaByN(n);
+    const sd = sch ? sch.days.find((x) => x.id === day) : null;
+    const own = sd && sd.items.length ? sd.items : (n === 1 ? (PLAN_V1[day] || []) : planFor(day));
+    const out = own.slice();
+    const seen = new Set(out.map((x) => x.id));
+    const defs = defsMap();
+    Object.keys(s.entries || {}).forEach((id) => {
+      if (seen.has(id) || !ID_RE.test(id)) return;
+      seen.add(id);
+      const nm = s.nomi && typeof s.nomi[id] === "string" ? s.nomi[id] : "";
+      out.push(defs[id] || { id: id, name: nm || "Esercizio senza nome", time: isTimeEx(id, s.entries[id]) });
+    });
+    return out;
   }
-  function blockText() {
+  // Settimana della scheda in uso: 0 se non è ancora iniziata.
+  function schedaWeek(s) {
     const today = todayISO();
-    if (today < BLOCK_START) return "Scheda " + BLOCK;
-    const week = Math.floor((parseISO(today) - parseISO(BLOCK_START)) / (7 * 86400000)) + 1;
-    return week <= BLOCK_WEEKS
-      ? "Scheda " + BLOCK + ", settimana " + week + " di " + BLOCK_WEEKS
-      : "Scheda " + BLOCK + ", settimana " + week + ": è ora di aggiornarla";
+    if (!s.start || today < s.start) return 0;
+    return Math.floor((parseISO(today) - parseISO(s.start)) / (7 * 86400000)) + 1;
+  }
+  function schedaOver(s) { return schedaWeek(s) > s.weeks; }
+  function blockText() {
+    const s = activeScheda();
+    const week = schedaWeek(s);
+    if (!week) return s.n === 1 && !s.start ? s.name + " (quella di prima)" : s.name;
+    return week <= s.weeks
+      ? s.name + ", settimana " + week + " di " + s.weeks
+      : s.name + ", settimana " + week + ": è ora di cambiare esercizi";
   }
   function staleText(last) {
     return "Ultimi dati di Salute: " + shortDate(last) + ". Esegui il comando rapido e incolla qui sotto.";
@@ -2277,7 +2680,7 @@ textarea {
     else if (last && hasRecovery() && last < addDays(todayISO(), -1)) text = "Ultimi dati di Salute: " + shortDate(last) + ". Aggiornali per avere i consigli di carico.";
     if (!text) { el.hidden = true; el.innerHTML = ""; return; }
     el.dataset.l = r.level;
-    el.innerHTML = "<span>" + esc(text) + '</span><button class="ghost" type="button" data-go="S">' + (r.level === "nd" ? "Aggiorna" : "Dettagli") + "</button>";
+    el.innerHTML = "<span>" + esc(text) + '</span><button class="ghost" type="button" data-go="salute">' + (r.level === "nd" ? "Aggiorna" : "Dettagli") + "</button>";
     el.hidden = false;
   }
 
@@ -2332,21 +2735,38 @@ textarea {
       (chips ? '<div class="rd-chips">' + chips + "</div>" : "") + "<p>" + esc(text) + "</p>" +
       '<p class="fine">Confronto HRV e FC a riposo con la tua media di 28 giorni e guardo il sonno di stanotte. È un’indicazione, non un parere medico.</p></section>';
   }
+  function dayCssColor(id) { const d = dayOf(id); return d ? "var(--c-" + d.color + ")" : "var(--muted)"; }
   function weekCard() {
     const w = weekInfo();
     const cells = w.days.map((d) => {
-      const both = d.a && d.b;
-      const cls = both ? "dAB" : (d.a ? "dA" : (d.b ? "dB" : (d.w ? "dW" : "")));
-      const mark = both ? "AB" : (d.a ? "A" : (d.b ? "B" : (d.w ? "W" : "")));
-      const what = mark === "W" ? "allenamento di forza dal Watch" : (mark ? "Giorno " + mark.split("").join(" e Giorno ") : (d.future ? "da fare" : "riposo"));
-      return '<span class="' + (cls + (d.today ? " today" : "") + (d.future ? " fut" : "")).trim() + '" role="img" aria-label="' + esc(longDate(d.iso) + ": " + what) + '">' + mark + "</span>";
+      const extra = (d.today ? " today" : "") + (d.future ? " fut" : "");
+      let cls = "";
+      let attr = "";
+      let mark = "";
+      if (d.ds.length === 1) {
+        cls = "dd";
+        attr = ' data-day="' + d.ds[0] + '"';
+        mark = d.ds[0];
+      } else if (d.ds.length > 1) {
+        // Due giorni nella stessa data: il quadrato prende i colori dei primi due.
+        cls = "dd dm";
+        attr = ' style="background: linear-gradient(135deg, ' + dayCssColor(d.ds[0]) + " 50%, " + dayCssColor(d.ds[1]) + ' 50%)"';
+        mark = d.ds.join("");
+      } else if (d.w) {
+        cls = "dW";
+        mark = "W";
+      }
+      const what = d.ds.length
+        ? (d.ds.length === 1 ? "Giorno " : "Giorni ") + letters(d.ds)
+        : (d.w ? "allenamento di forza dal Watch" : (d.future ? "da fare" : "riposo"));
+      return '<span class="' + (cls + extra).trim() + '"' + attr + ' role="img" aria-label="' + esc(longDate(d.iso) + ": " + what) + '">' + mark + "</span>";
     }).join("");
     const n28 = trainDays28();
     return '<section class="card" aria-labelledby="wk-t"><div class="wk-head"><h3 id="wk-t">Questa settimana</h3>' +
       '<span class="big">' + w.done + "<small>/4</small></span></div>" +
       '<div class="wk-lab" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>G</span><span>V</span><span>S</span><span>D</span></div>' +
       '<div class="wk">' + cells + "</div>" +
-      '<p class="fine">A e B dal diario, W = allenamento di forza registrato in Salute. Ultimi 28 giorni: ' +
+      '<p class="fine">Le lettere sono i giorni del diario, W un allenamento di forza registrato in Salute. Ultimi 28 giorni: ' +
       (n28 === 1 ? "1 allenamento" : n28 + " allenamenti") + ", " + esc(fmtNum(Math.round(n28 / 4 * 10) / 10)) + " a settimana.</p></section>";
   }
   function tilesHTML() {
@@ -2395,7 +2815,7 @@ textarea {
   function introCard() {
     return '<section class="card rd" data-l="nd" aria-labelledby="rd-t"><h3 class="rd-title" id="rd-t">Collega Salute</h3>' +
       "<p>Qui il diario legge da Salute i tuoi allenamenti, i passi e l’energia attiva. Con un Apple Watch legge anche sonno, HRV e frequenza a riposo, " +
-      "e nei Giorni A e B ti dice se oggi aumentare i carichi o tenerli.</p>" +
+      "e nei giorni di allenamento ti dice se oggi aumentare i carichi o tenerli.</p>" +
       '<p class="fine">Primo passo: crea il comando rapido con il testo qui sotto, poi incolla i dati nel riquadro «Aggiorna i dati».</p></section>';
   }
   const GUIDE_HTML =
@@ -2409,7 +2829,7 @@ textarea {
     '<code class="tpl prompt">' + esc(PROMPT_EXTRA) + "</code>";
   function renderHealth() {
     delete view.dataset.day;
-    view.dataset.v = "S";
+    view.dataset.v = "salute";
     view.setAttribute("aria-label", "Salute");
     const has = hasHealth();
     const imp = '<section class="card" aria-labelledby="imp-t"><h3 id="imp-t">Aggiorna i dati</h3>' +
@@ -2418,14 +2838,16 @@ textarea {
       '<textarea id="himport" rows="2" placeholder="Tieni premuto qui e scegli Incolla" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>' +
       '<button class="primary ink" type="button" data-h="import">Importa</button>' +
       '<div id="hres" aria-live="polite"></div></section>';
-    const rep = '<section class="card" aria-labelledby="rep-t"><h3 id="rep-t">Report per Claude</h3>' +
+    // Gli strumenti che servono di rado stanno chiusi sotto «Altro».
+    const rep = '<details class="card guide" id="hrep"><summary>Report per Claude</summary>' +
       '<p class="sub">Scheda, allenamenti delle ultime 4 settimane, forza stimata e dati di Salute in un testo da incollare nella chat.</p>' +
       '<button class="btn2" type="button" data-h="report">Copia il report</button>' +
       '<p class="help" id="hrepmsg" aria-live="polite"></p>' +
-      '<textarea id="hreport" rows="8" readonly hidden aria-label="Report per Claude"></textarea></section>';
+      '<textarea id="hreport" rows="8" readonly hidden aria-label="Report per Claude"></textarea></details>';
     const guide = '<details class="card guide" id="hguide"' + (has ? "" : " open") + ">" + GUIDE_HTML + "</details>";
     view.innerHTML = '<div class="head"><h2 class="title">Salute</h2><span class="count" id="hstamp"></span></div>' +
-      '<div id="hdyn"></div>' + (has ? imp + rep + guide : guide + imp + rep);
+      '<div id="hdyn"></div>' + (has ? imp : guide + imp) +
+      '<h3 class="mini">Altro</h3>' + rep + (has ? guide : "");
     renderHealthDyn();
     renderHealthResult();
   }
@@ -2452,8 +2874,8 @@ textarea {
   }
   function afterHealthChange() {
     health.ver += 1;
-    if (state.tab === "S") { renderHealthDyn(); renderHealthResult(); }
-    else if (state.tab === "A" || state.tab === "B") updateHints();
+    if (state.tab === "salute") { renderHealthDyn(); renderHealthResult(); }
+    else if (isDay(state.tab)) updateHints();
     updateWelcome();
   }
 
@@ -2465,8 +2887,9 @@ textarea {
     L.push("Report dal mio Diario allenamenti, " + longDate(today).toLowerCase());
     L.push("Obiettivo: forza (non massa), almeno 4 allenamenti a settimana.");
     L.push("");
-    L.push("Scheda attuale (" + blockText().toLowerCase() + ", iniziata il " + dayMonth(BLOCK_START) + "):");
-    ["A", "B"].forEach((d) => { L.push("- Giorno " + d + ": " + PLAN[d].map((ex) => ex.name + " " + ex.sets + "×" + repsText(ex) + (ex.time ? " s" : "")).join("; ")); });
+    const actS = activeScheda();
+    L.push("Scheda in uso: " + blockText() + (actS.start ? ", iniziata il " + dayMonth(actS.start) : "") + ":");
+    dayIds().forEach((d) => { L.push("- Giorno " + d + ": " + planFor(d).map((ex) => ex.name + " " + ex.sets + "×" + repsText(ex) + (ex.time ? " s" : "")).join("; ")); });
     L.push("");
     const r = readiness();
     if (hasRecovery()) L.push("Recupero di oggi: " + RD[r.level].lab + (r.items.length ? " (" + r.items.map((i) => i.text + (i.bad ? ", fuori media" : "")).join("; ") + ")" : "") + ".");
@@ -2495,7 +2918,7 @@ textarea {
     L.push("Allenamenti dal diario, ultime 4 settimane (* = serie stimata dalla serie prima, allenamento chiuso da solo):");
     if (!sess.length) L.push("- nessuno");
     sess.forEach((s) => {
-      const day = s.day === "B" ? "B" : "A";
+      const day = DAYID_RE.test(s.day) ? s.day : "A";
       const parts = sessionPlan(s).map((ex) => {
         const sets = cleanSets(s.entries[ex.id]);
         return sets.length ? ex.name + " " + sets.map((st, i) => fmtSet(st, ex) + (isEst(s, ex.id, i) ? "*" : "")).join(", ") : "";
@@ -2565,6 +2988,7 @@ textarea {
     if (act === "impdata") {
       const ta = document.getElementById("imptext");
       if (!ta) return;
+      // Toccare Importa subito dopo aver incollato non cancella il messaggio di riuscita.
       if (!ta.value.trim() && dataUi.msg && dataUi.msg.kind === "ok" && Date.now() - (dataUi.at || 0) < 120000) {
         toast("I dati sono già stati importati");
         return;
@@ -2584,8 +3008,8 @@ textarea {
 
   /* ---------- i tuoi dati: restano su questo telefono, con backup e importazione ---------- */
   const K_WELCOME = "diario-benvenuto-v1";
-  const APP_VERSION = "2 (15 dicembre 2026)";
-  const dataUi = { msg: null };
+  const APP_VERSION = "3 (18 dicembre 2026)";
+  const dataUi = { msg: null, at: 0 };
   function isStandalone() {
     try {
       return window.navigator.standalone === true ||
@@ -2594,13 +3018,13 @@ textarea {
       return false;
     }
   }
-  // Al primo avvio dall'icona, se il diario è vuoto, spiego come portare qui gli allenamenti fatti in Claude.
+  // Finché non ci sono allenamenti, in alto spiego come portarli qui dal diario in Claude.
   function updateWelcome() {
     const empty = state.loaded && !state.sorted.some(hasContent);
     if (empty && isStandalone() && !ls.get(K_WELCOME, 0)) showNote("welcome"); else hideNote("welcome");
   }
   function goImport() {
-    selectTab("H", true);
+    selectTab("storico", true);
     const ta = document.getElementById("imptext");
     if (ta) ta.scrollIntoView({ block: "center", behavior: reduceMotion() ? "auto" : "smooth" });
   }
@@ -2627,11 +3051,11 @@ textarea {
   function dataCardHTML() {
     return '<section class="card data-card" id="dati" aria-labelledby="dati-t"><h3 id="dati-t">I tuoi dati</h3>' +
       (isStandalone() ? "" : '<p class="res" data-k="error">Sei in Safari: quello che importi qui resta in Safari. Apri il diario dall’icona sulla schermata Home e importa lì.</p>') +
-      '<p class="sub">Allenamenti e dati di Salute restano solo su questo telefono. Ogni tanto salva un backup, per esempio in File su iCloud Drive: ti serve se cambi telefono o se elimini l’app.</p>' +
+      '<p class="sub">Allenamenti, schede e dati di Salute restano solo su questo telefono. Ogni tanto salva un backup, per esempio in File su iCloud Drive: ti serve se cambi telefono o se elimini l’app.</p>' +
       '<button class="btn2" type="button" data-h="backup">Salva un backup</button>' +
       '<textarea id="bktext" rows="5" readonly hidden aria-label="Testo del backup"></textarea>' +
       "<h4>Importa</h4>" +
-      '<p class="sub">Incolla i dati copiati dal diario in Claude (Salute → «Copia i dati per la web app») oppure il testo di un backup. Quello che hai già qui resta: aggiungo solo ciò che manca o è più recente.</p>' +
+      '<p class="sub">Incolla i dati copiati dal diario in Claude (Salute → «Porta i dati nella web app») oppure il testo di un backup. Quello che hai già qui resta: aggiungo gli allenamenti che mancano o sono più recenti, e tengo la scheda modificata per ultima.</p>' +
       '<label class="visually-hidden" for="imptext">Dati da importare</label>' +
       '<textarea id="imptext" rows="2" placeholder="Tieni premuto qui e scegli Incolla" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea>' +
       '<button class="primary ink" type="button" data-h="impdata">Importa</button>' +
@@ -2645,15 +3069,17 @@ textarea {
       v: 1,
       creato: new Date().toISOString(),
       sessioni: state.sorted.map((s) => Object.assign({}, s)),
-      salute: Object.keys(health.months).sort().map((id) => ({ id: id, days: health.months[id].days }))
+      salute: Object.keys(health.months).sort().map((id) => ({ id: id, days: health.months[id].days })),
+      piano: planState.data ? planBody(planState.data) : null
     };
   }
   function countText(n) { return n === 1 ? "1 allenamento" : n + " allenamenti"; }
+  function andList(parts) { return parts.length < 2 ? parts.join("") : parts.slice(0, -1).join(", ") + " e " + parts[parts.length - 1]; }
   function saveBackup() {
     flushForms();
     const obj = backupObject();
     const text = JSON.stringify(obj);
-    const what = countText(obj.sessioni.filter(hasContent).length);
+    const what = countText(obj.sessioni.filter(hasContent).length) + (obj.piano ? " e le tue schede" : "");
     let file = null;
     try { file = new File([text], "diario-backup-" + todayISO() + ".json", { type: "application/json" }); } catch (e) { file = null; }
     let shared = null;
@@ -2698,13 +3124,15 @@ textarea {
     if (a < 0 || b <= a) return null;
     try {
       const o = JSON.parse(s.slice(a, b + 1));
-      return o && typeof o === "object" && (Array.isArray(o.sessioni) || Array.isArray(o.salute)) ? o : null;
+      const ok = o && typeof o === "object" &&
+        (Array.isArray(o.sessioni) || Array.isArray(o.salute) || (!!o.piano && typeof o.piano === "object"));
+      return ok ? o : null;
     } catch (e) {
       return null;
     }
   }
-  // Unisce i dati importati a quelli che ci sono: per ogni allenamento vince la versione più recente.
-  // done(kind, text), se c'è, riceve il risultato per mostrarlo anche dove hai incollato.
+  // Unisce i dati importati a quelli che ci sono: per ogni allenamento vince la versione più recente,
+  // per le schede quella modificata per ultima. done(kind, text), se c'è, riceve anche il risultato.
   function importData(text, ta, done) {
     const report = (kind, msg) => {
       setDataMsg(kind, msg);
@@ -2713,7 +3141,7 @@ textarea {
     const o = parseBackup(text);
     if (!o) {
       report("error", String(text == null ? "" : text).trim()
-        ? "Non riconosco questi dati. Copiali di nuovo dal diario in Claude (Salute → «Copia i dati per la web app») o da un backup."
+        ? "Non riconosco questi dati. Copiali di nuovo dal diario in Claude (Salute → «Porta i dati nella web app») o da un backup."
         : "Non c’è niente da importare: prima incolla i dati nel riquadro.");
       return false;
     }
@@ -2722,18 +3150,29 @@ textarea {
       return false;
     }
     flushForms();
+    // Prima le schede: servono a leggere bene gli esercizi creati da te dentro gli allenamenti.
+    let planNew = false;
+    const sp = o.piano ? sanitizePlan(o.piano) : null;
+    if (sp && (!planState.data || sp.updatedAt > planState.data.updatedAt)) {
+      planState.data = sp;
+      planState.pending = false;
+      defCache = null;
+      savePlanLocal();
+      planNew = true;
+    }
     const have = new Map(state.sorted.map((s) => [s.id, s]));
-    const open = new Set([state.forms.A.sessionId, state.forms.B.sessionId].filter(Boolean));
+    const open = new Set(Object.keys(state.forms).map((d) => state.forms[d].sessionId).filter(Boolean));
     const items = [];
     let inData = 0;
     (Array.isArray(o.sessioni) ? o.sessioni : []).forEach((s) => {
-      if (!s || typeof s.id !== "string" || !ID_RE.test(s.id) || (s.day !== "A" && s.day !== "B")) return;
+      if (!s || typeof s.id !== "string" || !ID_RE.test(s.id) || !DAYID_RE.test(s.day)) return;
       const doc = sanitizeDoc(s.day, s);
       if (!doc) return;
       if (hasContent(doc)) inData += 1;
       if (open.has(s.id) || outbox.has(s.id)) return;
       const cur = have.get(s.id);
-      if (cur && (Number(cur.updatedAt) || 0) >= doc.updatedAt) return;
+      // Senza data di modifica vale quella di creazione, come quando l'allenamento viene letto.
+      if (cur && (Number(cur.updatedAt) || Number(cur.createdAt) || 0) >= doc.updatedAt) return;
       items.push(Object.assign({}, doc, { id: s.id }));
     });
     const months = [];
@@ -2746,9 +3185,10 @@ textarea {
       if (stable(days) === stable(cur)) return;
       months.push({ id: sm.id, v: 1, month: sm.id, updatedAt: Date.now(), days: days });
     });
+    if (planNew) onPlanChanged();
     // Dati senza allenamenti: di solito il diario in Claude non li aveva ancora caricati quando hai copiato.
     const missing = inData ? "" : " Però nei dati incollati non c’è nessun allenamento: nel diario in Claude apri lo Storico, aspetta che compaiano gli allenamenti, poi torna in Salute e copia di nuovo.";
-    if (!items.length && !months.length) {
+    if (!items.length && !months.length && !planNew) {
       if (ta) setTimeout(() => { ta.value = ""; }, 0);
       report(inData ? "ok" : "error", inData
         ? "Niente di nuovo: questi dati erano già tutti qui (" + countText(inData) + ")."
@@ -2762,8 +3202,9 @@ textarea {
       if (ta) setTimeout(() => { ta.value = ""; }, 0);
       const parts = [];
       if (items.length) parts.push(countText(items.length));
+      if (planNew) parts.push("le tue schede");
       if (months.length) parts.push("i dati di Salute di " + (months.length === 1 ? "1 mese" : months.length + " mesi"));
-      report(inData ? "ok" : "error", "Importati " + parts.join(" e ") + "." + missing);
+      report(inData ? "ok" : "error", "Ho importato " + andList(parts) + "." + missing);
       toast(inData ? "Dati importati" : "Mancano gli allenamenti");
     }, () => {
       report("error", "Non riesco a salvare i dati importati: la memoria del telefono potrebbe essere piena.");
@@ -2791,6 +3232,7 @@ textarea {
     }).then(() => { t.value = ""; });
   });
   // Funziona anche senza rete: il service worker tiene una copia dell'app sul telefono.
+  // Quando ne pubblico una versione nuova, la pagina si ricarica da sola appena arriva.
   function registerSW() {
     try {
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
@@ -2826,6 +3268,14 @@ textarea {
       });
       if (Object.keys(st).length) o.stimate = st;
     }
+    if (d && d.nomi && typeof d.nomi === "object" && !Array.isArray(d.nomi)) {
+      const nm = {};
+      Object.keys(d.nomi).slice(0, MAX_EX).forEach((k) => {
+        const v = d.nomi[k];
+        if (ID_RE.test(k) && typeof v === "string" && v.trim()) nm[k] = v.trim().slice(0, 60);
+      });
+      if (Object.keys(nm).length) o.nomi = nm;
+    }
     return o;
   }
   const EFF_LAB = ["", "facile", "facile", "facile", "moderato", "moderato", "moderato", "difficile", "difficile", "massimo", "massimo"];
@@ -2841,12 +3291,17 @@ textarea {
   }
   function setEffort(n) {
     const day = state.tab;
-    if (day !== "A" && day !== "B" || !(n >= 1 && n <= 10)) return;
-    const f = state.forms[day];
+    if (!isDay(day) || !(n >= 1 && n <= 10)) return;
+    const f = formOf(day);
     f.sforzo = f.sforzo === n ? 0 : n;
     touch(day);
     const box = view.querySelector(".effort");
     if (box) box.outerHTML = effortHTML(f);
+  }
+  // Nello storico: la scheda dell'allenamento, se non è quella in uso.
+  function schedaBadge(s) {
+    const n = s.scheda || 1;
+    return n === activeN() ? "" : '<span class="badge">' + esc(schedaName(n)) + "</span>";
   }
   function effBadge(s) {
     return Number.isInteger(s.sforzo) && s.sforzo >= 1 && s.sforzo <= 10 ? '<span class="badge">Sforzo ' + s.sforzo + "/10</span>" : "";
@@ -2866,7 +3321,7 @@ textarea {
     Object.keys(values || {}).forEach((k) => {
       out[k] = Array.isArray(values[k]) ? values[k].map((v) => Object.assign({}, v)) : [];
     });
-    PLAN[day].forEach((ex) => {
+    planFor(day).forEach((ex) => {
       const rows = out[ex.id] || [];
       const first = rows.find((v) => validRow(ex, v));
       if (!first) return;
@@ -2899,7 +3354,7 @@ textarea {
     if (!f.sessionId || !formHasData(f)) { state.forms[day] = emptyForm(); return null; }
     let n = 0;
     let est = null;
-    if ((f.scheda || BLOCK) === BLOCK) {
+    if ((f.scheda || activeN()) === activeN()) {
       const r = fillMissing(day, f.values);
       f.values = sanitizeValues(day, r.values);
       est = r.stimate;
@@ -2926,16 +3381,16 @@ textarea {
     let n = 0;
     state.serverSessions.forEach((s) => {
       if (s.status !== "in_corso" || autoClosed.has(s.id) || outbox.has(s.id) || inflight.has(s.id)) return;
-      if (state.forms.A.sessionId === s.id || state.forms.B.sessionId === s.id) return;
+      if (Object.keys(state.forms).some((d) => state.forms[d].sessionId === s.id)) return;
       const t = Number(s.updatedAt);
       if (Number.isFinite(t) && now - t <= ACTIVE_MS) return;
-      const day = s.day === "B" ? "B" : "A";
+      const day = DAYID_RE.test(s.day) ? s.day : "A";
       const doc = sanitizeDoc(day, s);
       if (!doc) return;
       autoClosed.add(s.id);
       doc.status = "concluso";
       doc.fine = "auto";
-      if (doc.scheda === BLOCK) {
+      if (doc.scheda === activeN()) {
         const r = fillMissing(day, doc.values);
         if (r.n) {
           doc.values = sanitizeValues(day, r.values);
@@ -2949,6 +3404,836 @@ textarea {
     if (n) { persistSoon(); pump(); }
   }
   setInterval(() => { if (document.visibilityState !== "hidden") checkStale(); }, 60000);
+
+  /* ---------- la tua scheda: i giorni e i loro esercizi, salvati online e su questo telefono ---------- */
+  function schede() { return planState.data ? planState.data.schede : [DEFAULT_S1, DEFAULT_SCHEDA]; }
+  function activeScheda() {
+    const p = planState.data;
+    if (!p) return DEFAULT_SCHEDA;
+    return p.schede.find((s) => s.id === p.active) || p.schede[0];
+  }
+  function activeN() { return activeScheda().n; }
+  function schedaByN(n) { return schede().find((s) => s.n === n) || null; }
+  function schedaName(n) { const s = schedaByN(n); return s ? s.name : "Scheda " + n; }
+  // I giorni della scheda in uso, in ordine di lettera.
+  function days() { return activeScheda().days; }
+  function dayIds() { return days().map((d) => d.id); }
+  function dayOf(id) { return days().find((d) => d.id === id) || null; }
+  function firstDay() { const l = days(); return l.length ? l[0].id : "A"; }
+  function planFor(day) { const d = dayOf(day); return d ? d.items : []; }
+  function edList(day) { return planFor(day); }
+  // Da qui in giù si modifica: la scheda in uso dentro i dati salvati.
+  function activeMut() {
+    const p = editPlan();
+    return p.schede.find((x) => x.id === p.active) || p.schede[0];
+  }
+  function edDay(day) { return activeMut().days.find((d) => d.id === day) || null; }
+  function edMut(day) { const d = edDay(day); return d ? d.items : []; }
+  function clonePlanList(list) { return list.map((x) => Object.assign({}, x)); }
+  function cloneScheda(s) {
+    return Object.assign({}, s, { days: s.days.map((d) => ({ id: d.id, color: d.color, items: clonePlanList(d.items) })) });
+  }
+  // Il colore di ogni giorno: una regola per giorno, rifatta quando cambi la scheda.
+  const dayStyle = document.createElement("style");
+  document.body.appendChild(dayStyle);
+  function applyDayColors() {
+    const css = days().map((d) => ':root [data-day="' + d.id + '"] { --day: var(--c-' + d.color + "); }").join("\n");
+    if (dayStyle.textContent !== css) dayStyle.textContent = css;
+  }
+  // Tutti gli esercizi conosciuti, per id: la tua scheda, i tuoi esercizi, i consigliati e le schede di prima.
+  function defsMap() {
+    if (defCache) return defCache;
+    const m = {};
+    const add = (x) => { if (x && typeof x.id === "string" && !m[x.id]) m[x.id] = x; };
+    days().forEach((d) => d.items.forEach(add));
+    schede().forEach((s) => s.days.forEach((d) => d.items.forEach(add)));
+    if (planState.data) planState.data.custom.forEach(add);
+    LIB.forEach(add);
+    ["A", "B"].forEach((d) => { PLAN[d].forEach(add); PLAN_V1[d].forEach(add); });
+    defCache = m;
+    return m;
+  }
+  // I nomi degli esercizi creati da te viaggiano anche dentro l'allenamento: lo storico li mostra sempre.
+  function namesFor(entries) {
+    const defs = defsMap();
+    const nm = {};
+    Object.keys(entries || {}).forEach((id) => {
+      const d = defs[id];
+      if (!LIB_MAP[id] && d && d.name) nm[id] = String(d.name).slice(0, 60);
+    });
+    return Object.keys(nm).length ? nm : null;
+  }
+  function sanitizeItem(x) {
+    if (!x || typeof x !== "object" || typeof x.id !== "string" || !ID_RE.test(x.id)) return null;
+    const name = typeof x.name === "string" ? x.name.replace(/\s+/g, " ").trim().slice(0, 60) : "";
+    if (!name) return null;
+    const time = x.time === true;
+    const lim = time ? 600 : 50;
+    let min = Math.round(Number(x.min));
+    let max = Math.round(Number(x.max));
+    if (!(min >= 1 && min <= lim)) min = time ? 30 : 8;
+    if (!(max >= 1 && max <= lim)) max = Math.max(min, time ? 45 : 10);
+    if (max < min) max = min;
+    const sets = Math.round(Number(x.sets));
+    const it = {
+      id: x.id,
+      name: name,
+      sets: sets >= 1 && sets <= 8 ? sets : 3,
+      min: min,
+      max: max,
+      rest: typeof x.rest === "string" && x.rest.trim() ? x.rest.trim().slice(0, 60) : (time ? "recupero 45 s" : "recupero 90 s")
+    };
+    if (time) it.time = true;
+    else it.inc = INC_KEYS.indexOf(x.inc) >= 0 ? x.inc : "machine";
+    const st = Number(x.start);
+    if (!time && x.start != null && Number.isFinite(st) && st > 0 && st <= 500) it.start = st;
+    if (typeof x.note === "string" && x.note.trim()) it.note = x.note.trim().slice(0, 240);
+    if (typeof x.cat === "string" && CAT_IDS.indexOf(x.cat) >= 0) it.cat = x.cat;
+    return it;
+  }
+  // I giorni di una scheda. Dalle versioni di prima arrivano come A e B.
+  function sanitizeDays(x) {
+    const raw = Array.isArray(x.days) ? x.days : [{ id: "A", items: x.A }, { id: "B", items: x.B }];
+    const out = [];
+    const seen = new Set();
+    raw.slice(0, DAY_IDS.length).forEach((d) => {
+      if (!d || typeof d !== "object" || !DAYID_RE.test(d.id) || seen.has(d.id)) return;
+      seen.add(d.id);
+      const items = [];
+      const ids = new Set();
+      (Array.isArray(d.items) ? d.items : []).slice(0, MAX_PLAN).forEach((y) => {
+        const it = sanitizeItem(y);
+        if (it && !ids.has(it.id)) { ids.add(it.id); items.push(it); }
+      });
+      out.push({ id: d.id, color: COLOR_KEYS.indexOf(d.color) >= 0 ? d.color : defaultColor(d.id), items: items });
+    });
+    return out.sort((a, b) => a.id.localeCompare(b.id));
+  }
+  function sanitizeScheda(x) {
+    if (!x || typeof x !== "object" || typeof x.id !== "string" || !ID_RE.test(x.id)) return null;
+    const n = Math.round(Number(x.n));
+    if (!(n >= 1 && n <= 9999)) return null;
+    const ds = sanitizeDays(x);
+    if (!Array.isArray(x.days)) {
+      // Dalle versioni di prima: un giorno rimasto vuoto riprende gli esercizi di partenza.
+      if (!ds.some((d) => d.items.length)) return null;
+      ds.forEach((d) => { if (!d.items.length && PLAN[d.id]) d.items = clonePlanList(PLAN[d.id]); });
+    }
+    if (!ds.length) return null;
+    const w = Math.round(Number(x.weeks));
+    return {
+      id: x.id,
+      n: n,
+      name: (typeof x.name === "string" && x.name.replace(/\s+/g, " ").trim().slice(0, 40)) || "Scheda " + n,
+      start: validDate(x.start),
+      weeks: w >= 1 && w <= 52 ? w : 6,
+      days: ds
+    };
+  }
+  function sanitizePlan(raw) {
+    if (!raw || typeof raw !== "object") return null;
+    const list = [];
+    let active = "";
+    if (Array.isArray(raw.schede)) {
+      const ids = new Set();
+      const ns = new Set();
+      raw.schede.slice(0, MAX_SCHEDE).forEach((x) => {
+        const s = sanitizeScheda(x);
+        if (s && !ids.has(s.id) && !ns.has(s.n)) { ids.add(s.id); ns.add(s.n); list.push(s); }
+      });
+      active = typeof raw.active === "string" ? raw.active : "";
+    } else {
+      // La prima versione: una scheda sola, la Scheda 2, con i giorni A e B.
+      const s = sanitizeScheda({ id: DEFAULT_SCHEDA.id, n: BLOCK, name: DEFAULT_SCHEDA.name, start: BLOCK_START, weeks: BLOCK_WEEKS, A: raw.A, B: raw.B });
+      if (s) list.push(s);
+      active = DEFAULT_SCHEDA.id;
+    }
+    if (!list.length) return null;
+    if (raw.v !== 4) {
+      // Passaggio alla v4, una volta sola: entra la Scheda 1 e torna in uso la Scheda 2.
+      if (!list.some((s) => s.n === 1)) list.unshift(cloneScheda(DEFAULT_S1));
+      const s2 = list.find((s) => s.n === BLOCK);
+      if (s2) active = s2.id;
+    }
+    list.sort((a, b) => a.n - b.n);
+    if (!list.some((s) => s.id === active)) active = list[0].id;
+    const custom = [];
+    const seenC = new Set();
+    (Array.isArray(raw.custom) ? raw.custom : []).slice(0, 60).forEach((x) => {
+      const it = sanitizeItem(x);
+      if (it && !LIB_MAP[it.id] && !seenC.has(it.id)) { seenC.add(it.id); custom.push(it); }
+    });
+    const lastN = Math.max(Number.isFinite(raw.lastN) ? raw.lastN : 0, BLOCK, ...list.map((s) => s.n));
+    return { v: 4, updatedAt: Number.isFinite(raw.updatedAt) ? raw.updatedAt : 0, active: active, lastN: lastN, schede: list, custom: custom };
+  }
+  function planBody(p) {
+    return { v: 4, updatedAt: p.updatedAt, active: p.active, lastN: p.lastN, schede: p.schede, custom: p.custom };
+  }
+  function savePlanLocal() {
+    if (!planState.data) return;
+    if (ls.set(K_PIANO4, Object.assign(planBody(planState.data), { pending: planState.pending }))) {
+      ls.del(K_PIANO);
+      ls.del(K_SCHEDE);
+      ls.del(K_PLAN);
+    }
+  }
+  function loadPlanLocal() {
+    const raw = ls.get(K_PIANO4, null) || ls.get(K_PIANO, null) || ls.get(K_SCHEDE, null) || ls.get(K_PLAN, null);
+    planState.data = sanitizePlan(raw);
+    planState.pending = !!(planState.data && raw && raw.pending);
+    defCache = null;
+  }
+  function editPlan() {
+    if (!planState.data) {
+      planState.data = { v: 4, updatedAt: 0, active: DEFAULT_SCHEDA.id, lastN: BLOCK, custom: [], schede: [cloneScheda(DEFAULT_S1), cloneScheda(DEFAULT_SCHEDA)] };
+      defCache = null;
+    }
+    return planState.data;
+  }
+  // Ogni modifica: copia subito su questo telefono, online dopo una breve pausa.
+  function commitPlan() {
+    const p = planState.data;
+    if (!p) return;
+    p.updatedAt = Math.max(Date.now(), (p.updatedAt || 0) + 1);
+    planState.pending = !(planState.ready && !planState.store);
+    defCache = null;
+    applyDayColors();
+    savePlanLocal();
+    if (planState.store) schedulePlanPush();
+    else {
+      if (!planState.pending) sync.savedAt = Date.now();
+      renderSync();
+    }
+  }
+  function planStoreDb(db, uid) {
+    const col = db.doc("data/users/" + uid + "/diario").collection("scheda");
+    return {
+      subscribe(next, fail) {
+        return col.onSnapshot((snap) => next(snap.docs.map((d) => Object.assign({}, d.data() || {}, { id: d.id }))), fail);
+      },
+      put(id, body) { return col.doc(id).set(body); }
+    };
+  }
+  // Vince la scheda modificata per ultima, su questo telefono o su un altro.
+  // Adesso sta nel documento «giorni»; «piano», «schede» e «attuale» sono delle versioni di prima e non li tocco più.
+  function startPlan(db, uid) {
+    planState.ready = true;
+    let store = null;
+    if (db && uid) {
+      try { store = planStoreDb(db, uid); } catch (e) { store = null; }
+    }
+    planState.store = store;
+    if (!store) {
+      if (planState.pending) { planState.pending = false; savePlanLocal(); }
+      return;
+    }
+    const onData = (list) => {
+      const docs = Array.isArray(list) ? list : [];
+      const d4 = docs.find((x) => x && x.id === "giorni");
+      const d3 = docs.find((x) => x && x.id === "piano");
+      const d2 = docs.find((x) => x && x.id === "schede");
+      const d1 = docs.find((x) => x && x.id === "attuale");
+      const server = sanitizePlan(d4 || d3 || d2 || d1 || null);
+      const local = planState.data;
+      if (server && (!local || server.updatedAt > local.updatedAt)) {
+        planState.data = server;
+        planState.pending = !d4;
+        defCache = null;
+        savePlanLocal();
+        onPlanChanged();
+        if (planState.pending) pushPlan();
+      } else if (local && (!server || local.updatedAt > server.updatedAt || !d4)) {
+        if (!planState.pending) { planState.pending = true; savePlanLocal(); }
+        pushPlan();
+      } else if (planState.pending) {
+        planState.pending = false;
+        savePlanLocal();
+      }
+      renderSync();
+    };
+    const onErr = () => { if (planState.pending) pushPlan(); renderSync(); };
+    try { store.subscribe(onData, onErr); } catch (e) { onErr(e); }
+  }
+  function onPlanChanged() {
+    defCache = null;
+    applyDayColors();
+    if (!dayOf(state.day)) state.day = firstDay();
+    if (isDay(state.tab) && !dayOf(state.tab)) state.tab = state.day;
+    if (!dayOf(ed.day)) { ed.day = firstDay(); ed.swap = null; }
+    renderTabs();
+    if (isDay(state.tab)) rerenderKeepFocus(state.tab);
+    else if (state.tab === "storico") renderHistory();
+    else if (state.tab === "esercizi") {
+      const a = document.activeElement;
+      if (!(a && view.contains(a) && a.matches("input, select, textarea"))) renderEditor();
+    }
+  }
+  const PLAN_FATAL = ["invalid_argument", "transform_error", "quota_exceeded", "revoked", "not_granted", "capability_disabled", "capability_removed"];
+  function schedulePlanPush() {
+    clearTimeout(planState.timer);
+    planState.timer = setTimeout(() => { planState.timer = 0; pushPlan(); }, 700);
+    renderSync();
+  }
+  function pushPlan() {
+    clearTimeout(planState.timer);
+    planState.timer = 0;
+    if (!planState.store || !planState.data || !planState.pending || planState.inflight || planState.retryTimer || planState.err) {
+      renderSync();
+      return;
+    }
+    const at = planState.data.updatedAt;
+    planState.inflight = true;
+    let p;
+    try { p = planState.store.put("giorni", planBody(planState.data)); } catch (e) { p = Promise.reject(e); }
+    Promise.resolve(p).then(() => {
+      planState.inflight = false;
+      planState.fails = 0;
+      if (planState.data && planState.data.updatedAt === at) { planState.pending = false; savePlanLocal(); }
+      if (!outbox.size && !inflight.size) sync.savedAt = Date.now();
+      if (planState.pending) pushPlan(); else renderSync();
+    }, (err) => {
+      planState.inflight = false;
+      const code = err && err.code;
+      if (PLAN_FATAL.indexOf(code) >= 0) {
+        planState.err = code === "quota_exceeded"
+          ? "Il diario è pieno: non riesco a salvare la scheda."
+          : "La scheda è salvata solo su questo telefono: online non riesco a salvarla.";
+      } else {
+        planState.fails += 1;
+        const delay = Math.min(30000, 2000 * Math.pow(2, Math.min(planState.fails - 1, 4))) + Math.random() * 800;
+        planState.retryTimer = setTimeout(() => { planState.retryTimer = 0; pushPlan(); }, delay);
+      }
+      renderSync();
+    });
+  }
+  function kickPlan() {
+    clearTimeout(planState.retryTimer);
+    planState.retryTimer = 0;
+    planState.err = "";
+    planState.fails = 0;
+    if (planState.pending) pushPlan();
+  }
+
+  /* ---------- sezione Esercizi: i giorni, i loro esercizi e i consigliati ---------- */
+  const PATTERNS = [["gambe", "Gambe"], ["spinta", "Spinta"], ["tirata", "Tirata"]];
+  const PATTERN_HINT = {
+    gambe: "un esercizio per le gambe (categoria Gambe)",
+    spinta: "una spinta (categorie Petto o Spalle)",
+    tirata: "una tirata (categoria Schiena)"
+  };
+  const CAT_P = { gambe: "gambe", petto: "spinta", schiena: "tirata" };
+  const GUIDE_EX_HTML =
+    '<details class="card guide" id="howto"><summary>Come costruire un giorno per la forza</summary>' +
+    '<ol class="steps">' +
+    "<li>In ogni giorno metti almeno un esercizio per le <b>gambe</b>, una <b>spinta</b> (petto o spalle) e una <b>tirata</b> (schiena): così alleni tutto il corpo.</li>" +
+    "<li>Comincia dai <b>fondamentali</b>: pesanti, 3–4 serie da 4–6 ripetizioni, con 2–3 minuti di recupero.</li>" +
+    "<li>Poi 2–3 <b>complementari</b>: 3 serie da 8–12 ripetizioni, con 1–2 minuti di recupero.</li>" +
+    "<li>Bastano 5–6 esercizi: con troppi, le ultime serie pesanti peggiorano.</li>" +
+    "<li>Lascia 1–2 ripetizioni in canna e aumenta il carico quando il diario te lo suggerisce.</li>" +
+    "</ol></details>";
+  function infoFor(it) {
+    const l = LIB_MAP[it.id];
+    const cat = (l && l.cat) || it.cat || "";
+    return { cat: cat, role: l ? l.role : "", p: l ? l.p : (CAT_P[cat] || ""), allena: l ? l.allena : "", mine: !l };
+  }
+  function catName(id) { const c = CATS.find((x) => x.id === id); return c ? c.name : ""; }
+  function customIn(cat) { return planState.data ? planState.data.custom.filter((x) => x.cat === cat) : []; }
+  function customDef(id) { return (planState.data && planState.data.custom.find((x) => x.id === id)) || null; }
+  function prescription(x) { return x.sets + " × " + repsText(x) + (x.time ? " s" : ""); }
+  function exCount(n) { return n === 1 ? "1 esercizio" : n + " esercizi"; }
+  // «A», «A e C», «A, B e D»
+  function letters(list) { return list.length < 2 ? list.join("") : list.slice(0, -1).join(", ") + " e " + list[list.length - 1]; }
+  function restShort(r) {
+    const s = String(r || "");
+    if (/^in superserie/i.test(s)) return "Superserie";
+    if (/dopo la superserie/i.test(s)) return "Dopo superserie";
+    return s.replace(/^recupero\s+/i, "").replace("2 min e mezzo", "2,5 min");
+  }
+  function itemFrom(src) {
+    const it = { id: src.id, name: src.name, sets: src.sets, min: src.min, max: src.max, rest: src.rest, inc: src.inc, time: src.time === true, note: src.note };
+    if (!LIB_MAP[src.id]) it.cat = src.cat;
+    return sanitizeItem(it);
+  }
+  // Un esercizio creato da te resta nel catalogo anche se lo togli: lo ritrovi nella sua categoria.
+  function rememberCustom(it) {
+    if (!it || LIB_MAP[it.id]) return;
+    const p = editPlan();
+    const i = p.custom.findIndex((x) => x.id === it.id);
+    if (i >= 0) p.custom[i] = Object.assign({}, it); else p.custom.push(Object.assign({}, it));
+  }
+  function usedAnywhere(id) {
+    return schede().some((s) => s.days.some((d) => d.items.some((x) => x.id === id)));
+  }
+  // I dischi dei giorni: nel Giorno servono a cambiare giorno, in Esercizi a scegliere quale preparare.
+  function dayPlatesHTML(cur, attr, withAdd) {
+    const plates = days().map((d) => '<button class="dp" type="button" data-day="' + d.id + '" data-' + attr + '="' + d.id +
+      '" aria-pressed="' + (d.id === cur ? "true" : "false") + '" aria-label="Giorno ' + d.id + '">' + d.id + "</button>").join("");
+    const add = withAdd && days().length < DAY_IDS.length
+      ? '<button class="dp more" type="button" data-addday="1" aria-label="Aggiungi un giorno">+</button>' : "";
+    return '<div class="days" role="group" aria-label="Giorni">' + plates + add + "</div>";
+  }
+  function balanceHTML(day) {
+    const list = edList(day);
+    const have = {};
+    list.forEach((it) => { const p = infoFor(it).p; if (p) have[p] = true; });
+    const chips = PATTERNS.map((p) => have[p[0]]
+      ? '<span class="chip okc">✓ ' + p[1] + "</span>"
+      : '<span class="chip bad">' + p[1] + ": manca</span>").join("");
+    const miss = PATTERNS.filter((p) => !have[p[0]]).map((p) => PATTERN_HINT[p[0]]);
+    let msg = miss.length ? "Per allenare tutto il corpo " + (miss.length > 1 ? "mancano " : "manca ") + miss.join(" e ") + "." : "";
+    if (list.length > 7) msg += (msg ? " " : "") + "Con " + list.length + " esercizi l’allenamento si allunga e le ultime serie pesanti ne risentono.";
+    return '<div class="bal"><div class="bal-chips">' + chips + "</div>" + (msg ? '<p class="bal-t">' + esc(msg) + "</p>" : "") + "</div>";
+  }
+  function edItemHTML(it, i, n) {
+    const inf = infoFor(it);
+    const id = esc(it.id);
+    const nm = esc(it.name);
+    const unit = it.time ? "Secondi" : "Ripetizioni";
+    let setsOpts = "";
+    for (let k = 1; k <= 8; k++) setsOpts += '<option value="' + k + '"' + (k === it.sets ? " selected" : "") + ">" + k + "</option>";
+    const rests = REST_OPTS.indexOf(it.rest) >= 0 ? REST_OPTS : [it.rest].concat(REST_OPTS);
+    const restOpts = rests.map((r) => '<option value="' + esc(r) + '"' + (r === it.rest ? " selected" : "") + ">" + esc(restShort(r)) + "</option>").join("");
+    const meta = [catName(inf.cat), inf.role === "base" ? "Fondamentale" : (inf.role ? "Complementare" : ""), inf.mine ? "Aggiunto da te" : ""].filter(Boolean).join(" · ");
+    return '<section class="ed" data-id="' + id + '" aria-labelledby="ed-' + id + '">' +
+      '<div class="ed-head"><span class="ex-no" aria-hidden="true">' + (i + 1) + "</span>" +
+      '<div><h3 id="ed-' + id + '">' + nm + "</h3>" + (meta ? '<p class="ed-meta">' + esc(meta) + "</p>" : "") + "</div>" +
+      '<div class="ed-move">' +
+      '<button class="icon" type="button" data-up="' + id + '" aria-label="Sposta su: ' + nm + '"' + (i === 0 ? " disabled" : "") + ">↑</button>" +
+      '<button class="icon" type="button" data-down="' + id + '" aria-label="Sposta giù: ' + nm + '"' + (i === n - 1 ? " disabled" : "") + ">↓</button>" +
+      "</div></div>" +
+      '<div class="ed-grid">' +
+      '<label>Serie<select data-ef="sets" data-id="' + id + '">' + setsOpts + "</select></label>" +
+      '<div class="rng-l"><span aria-hidden="true">' + unit + "</span>" +
+      '<span class="rng"><input type="text" inputmode="numeric" maxlength="3" autocomplete="off" enterkeyhint="done" data-ef="min" data-id="' + id + '" value="' + it.min +
+      '" aria-label="' + nm + (it.time ? ": secondi minimi" : ": ripetizioni minime") + '">' +
+      '<span aria-hidden="true">–</span>' +
+      '<input type="text" inputmode="numeric" maxlength="3" autocomplete="off" enterkeyhint="done" data-ef="max" data-id="' + id + '" value="' + it.max +
+      '" aria-label="' + nm + (it.time ? ": secondi massimi" : ": ripetizioni massime") + '"></span></div>' +
+      '<label>Recupero<select data-ef="rest" data-id="' + id + '">' + restOpts + "</select></label>" +
+      "</div>" +
+      '<div class="ed-act">' +
+      '<button class="ghost" type="button" data-swap="' + id + '">Sostituisci</button>' +
+      '<button class="ghost" type="button" data-rm="' + id + '">Togli</button></div>' +
+      "</section>";
+  }
+  function customFormHTML(day) {
+    const cats = CATS.map((c) => '<option value="' + c.id + '"' + (c.id === ed.cat ? " selected" : "") + ">" + esc(c.name) + "</option>").join("");
+    return '<details class="card guide" id="edcustom"><summary>Aggiungi un esercizio tuo</summary>' +
+      '<p class="sub">Per un esercizio che non trovi tra i consigliati. Parte con 3 serie da 8–10 ripetizioni (a tempo: 30–45 secondi): poi le cambi nella lista.</p>' +
+      '<div class="cform">' +
+      '<label for="cname">Nome<input type="text" id="cname" maxlength="60" autocomplete="off" enterkeyhint="done" placeholder="Es. Hack squat"></label>' +
+      '<label for="ccat">Categoria<select id="ccat">' + cats + "</select></label>" +
+      '<label for="cinc">Attrezzo<select id="cinc">' +
+      '<option value="bar">Bilanciere</option><option value="db">Manubri</option><option value="machine" selected>Macchina o cavo</option>' +
+      '<option value="plates">Macchina a dischi</option><option value="bw">Corpo libero</option><option value="time">A tempo (secondi)</option>' +
+      "</select></label></div>" +
+      '<button class="primary" type="button" data-addcustom="1">Aggiungi al Giorno ' + day + "</button>" +
+      '<p class="help" id="cmsg" aria-live="polite"></p></details>';
+  }
+  // Sotto i dischi: cambia colore ed elimina il giorno scelto, sempre a vista.
+  function dayBarHTML(day) {
+    const d = dayOf(day);
+    const sw = ed.opt
+      ? '<div class="sws" role="group" aria-label="Colore del Giorno ' + day + '">' + COLORS.map((c) =>
+          '<button class="sw" type="button" data-color="' + c.k + '" aria-pressed="' + (d && d.color === c.k ? "true" : "false") +
+          '" aria-label="' + c.n + '" title="' + c.n + '" style="--sw: var(--c-' + c.k + ')"></button>').join("") + "</div>"
+      : "";
+    return '<div class="daybar">' +
+      '<button class="ghost" type="button" data-dayopt="1" aria-expanded="' + (ed.opt ? "true" : "false") + '">Cambia colore</button>' +
+      (days().length > 1 ? '<button class="ghost" type="button" data-delday="' + day + '">Elimina il Giorno ' + day + "</button>" : "") +
+      "</div>" + sw;
+  }
+  // La scheda in uso, da cambiare con un tocco: i giorni mostrano gli esercizi della scheda scelta.
+  function schedaLine(s) {
+    if (!s.start) return s.n === 1 ? "Quella usata fino al " + dayMonth(addDays(BLOCK_START, -1)) : "";
+    const week = schedaWeek(s);
+    if (!week) return "Inizia il " + dayMonth(s.start);
+    return "Dal " + dayMonth(s.start) + " · " + (week <= s.weeks ? "settimana " + week + " di " + s.weeks : "settimana " + week + ": è ora di cambiare esercizi");
+  }
+  function schedaPickHTML() {
+    const act = activeScheda();
+    const opts = schede().slice().sort((a, b) => a.n - b.n).map((x) =>
+      '<option value="' + esc(x.id) + '"' + (x.id === act.id ? " selected" : "") + ">" + esc(x.name) + "</option>").join("");
+    return '<div class="schrow"><label class="pick"><span class="visually-hidden">Scheda in uso</span><select data-sch="1">' + opts + "</select></label>" +
+      '<span class="schmeta">' + esc(schedaLine(act)) + "</span></div>";
+  }
+  function switchScheda(id) {
+    const p = editPlan();
+    const sch = p.schede.find((x) => x.id === id);
+    if (!sch || p.active === id) return;
+    p.active = id;
+    ed.swap = null;
+    ed.opt = false;
+    commitPlan();
+    state.day = dayOf(state.day) ? state.day : firstDay();
+    ed.day = state.day;
+    renderTabs();
+    renderView();
+    toast((/^scheda/i.test(sch.name) ? "Ora sei sulla " : "Ora sei su ") + sch.name + (sch.n === 1 ? ": sono gli esercizi di prima" : ""));
+  }
+  function emptyDayHTML(day) {
+    const others = days().filter((d) => d.id !== day && d.items.length);
+    return '<section class="card empty-day" aria-labelledby="empty-t"><h3 id="empty-t">Il Giorno ' + day + " è vuoto</h3>" +
+      '<p class="sub">Scegli i suoi esercizi tra i consigliati' + (others.length ? ", oppure parti da una copia di un altro giorno" : "") + ".</p>" +
+      '<button class="primary" type="button" data-edview="lib">Scegli dai consigliati</button>' +
+      (others.length ? '<div class="copy-row">' + others.map((d) => '<button class="btn2" type="button" data-copyday="' + d.id + '">Copia il Giorno ' + d.id + "</button>").join("") + "</div>" : "") +
+      "</section>";
+  }
+  // Quando la scheda supera le settimane previste, da qui si fa ripartire il conteggio.
+  function restartHTML() {
+    const s = activeScheda();
+    if (!schedaOver(s)) return "";
+    return '<div class="note restart"><span>Sono passate ' + s.weeks + " settimane da quando hai iniziato la " + esc(s.name) +
+      ". Quando cambi gli esercizi, fai ripartire il conteggio.</span>" +
+      '<button class="ghost" type="button" data-restart="1">Riparti da oggi</button></div>';
+  }
+  function listViewHTML(day) {
+    const list = edList(day);
+    if (!list.length) return emptyDayHTML(day) + customFormHTML(day);
+    return balanceHTML(day) +
+      '<div class="sheet">' + list.map((it, i) => edItemHTML(it, i, list.length)).join("") + "</div>" +
+      '<button class="btn2 addmore" type="button" data-edview="lib">+ Aggiungi dai consigliati</button>' +
+      customFormHTML(day) + restartHTML();
+  }
+  function catsHTML(day) {
+    const list = edList(day);
+    return '<div class="cats" role="group" aria-label="Macro categorie">' + CATS.map((c) => {
+      const inDay = list.filter((it) => infoFor(it).cat === c.id).length;
+      return '<button class="cat" type="button" data-cat="' + c.id + '" aria-pressed="' + (ed.cat === c.id ? "true" : "false") + '">' +
+        "<b>" + esc(c.name) + "</b>" +
+        '<span class="cm">' + esc(c.muscles) + "</span>" +
+        '<span class="cin' + (inDay ? "" : " no") + '">' + (inDay ? "✓ " + inDay + " nel Giorno " + day : "Nessuno nel Giorno " + day) + "</span>" +
+        "</button>";
+    }).join("") + "</div>";
+  }
+  function libItemHTML(x, day, swapping) {
+    const inf = infoFor(x);
+    const here = edList(day).some((it) => it.id === x.id);
+    const others = dayIds().filter((d) => d !== day && planFor(d).some((it) => it.id === x.id));
+    const id = esc(x.id);
+    const tag = inf.mine
+      ? '<span class="tag">Tuo</span>'
+      : (inf.role === "base" ? '<span class="tag base">Fondamentale</span>' : '<span class="tag">Complementare</span>');
+    let btn;
+    if (here) btn = '<button class="add" type="button" disabled>✓ Nel Giorno ' + day + "</button>";
+    else if (swapping) btn = '<button class="add" type="button" data-pick="' + id + '">Usa questo</button>';
+    else btn = '<button class="add" type="button" data-add="' + id + '">+ Aggiungi al Giorno ' + day + "</button>";
+    const del = inf.mine && !usedAnywhere(x.id) ? '<button class="ghost" type="button" data-delcustom="' + id + '">Elimina</button>' : "";
+    const also = others.length ? (others.length === 1 ? "Anche nel Giorno " : "Anche nei Giorni ") + letters(others) : "";
+    return '<article class="li" data-li="' + id + '"><div class="li-top"><h4>' + esc(x.name) + "</h4>" + tag + "</div>" +
+      '<p class="rx">' + esc(prescription(x)) + "<small>" + esc(x.rest) + "</small></p>" +
+      (inf.allena ? '<p class="trains"><b>Allena:</b> ' + esc(inf.allena) + "</p>" : '<p class="trains">Esercizio aggiunto da te.</p>') +
+      (x.note ? '<p class="cue">' + esc(x.note) + "</p>" : "") +
+      '<div class="li-act"><span class="in">' + also + "</span>" + del + btn + "</div></article>";
+  }
+  function libViewHTML(day) {
+    const swapIt = ed.swap ? edList(day).find((x) => x.id === ed.swap) : null;
+    const c = CATS.find((x) => x.id === ed.cat) || CATS[0];
+    const items = LIB.filter((x) => x.cat === c.id).concat(customIn(c.id));
+    return (swapIt
+        ? '<div class="note swapnote"><span>Scegli con cosa sostituire <b>' + esc(swapIt.name) + "</b> nel Giorno " + day + ".</span>" +
+          '<button class="ghost" type="button" data-swapcancel="1">Annulla</button></div>'
+        : "") +
+      GUIDE_EX_HTML +
+      '<h3 class="mini" id="macro">Macro categorie</h3>' +
+      catsHTML(day) +
+      '<div class="lib-head" id="libhead"><h3>' + esc(c.name) + '</h3><p class="sub">' + esc(c.why) + "</p></div>" +
+      '<div class="sheet">' + items.map((x) => libItemHTML(x, day, !!swapIt)).join("") + "</div>";
+  }
+  function setDay(id) {
+    ed.day = id;
+    state.day = id;
+    renderTabs();
+  }
+  function renderEditor() {
+    ed.day = dayOf(state.day) ? state.day : firstDay();
+    state.day = ed.day;
+    const day = ed.day;
+    const list = edList(day);
+    if (ed.swap && !list.some((x) => x.id === ed.swap)) ed.swap = null;
+    const lib = ed.view === "lib";
+    view.dataset.day = day;
+    view.dataset.v = "esercizi";
+    view.setAttribute("aria-label", "Esercizi");
+    view.innerHTML =
+      '<div class="head"><h2 class="title ink">Esercizi</h2></div>' +
+      schedaPickHTML() +
+      dayPlatesHTML(day, "edday", true) +
+      dayBarHTML(day) +
+      '<div class="seg" role="tablist" aria-label="Cosa vedere">' +
+      '<button type="button" role="tab" data-edview="list" aria-selected="' + (lib ? "false" : "true") + '">Giorno ' + day + "<small>" + exCount(list.length) + "</small></button>" +
+      '<button type="button" role="tab" data-edview="lib" aria-selected="' + (lib ? "true" : "false") + '">Consigliati<small>' + LIB.length + " esercizi</small></button>" +
+      "</div>" +
+      (lib ? libViewHTML(day) : listViewHTML(day));
+  }
+  function openEditor(day) {
+    if (dayOf(day)) { ed.day = day; state.day = day; }
+    ed.view = "list";
+    ed.swap = null;
+    selectTab("esercizi", true);
+  }
+  function scrollToEl(el, block) {
+    if (el) el.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: block || "start" });
+  }
+  // Ridisegna la sezione lasciando fermo sotto il dito l'elemento toccato.
+  function rerenderEditorKeep(sel) {
+    const before = sel ? view.querySelector(sel) : null;
+    const top = before ? before.getBoundingClientRect().top : null;
+    renderEditor();
+    if (top == null) return;
+    const after = view.querySelector(sel);
+    if (after) window.scrollBy(0, after.getBoundingClientRect().top - top);
+  }
+  function onEditorClick(b) {
+    const d = b.dataset;
+    if (d.edday) {
+      if (ed.day !== d.edday && dayOf(d.edday)) { setDay(d.edday); ed.swap = null; ed.opt = false; rerenderEditorKeep(".days"); }
+      return true;
+    }
+    if (d.addday) { addDay(); return true; }
+    if (d.dayopt) { ed.opt = !ed.opt; rerenderEditorKeep("[data-dayopt]"); return true; }
+    if (d.edview) {
+      ed.view = d.edview === "lib" ? "lib" : "list";
+      if (ed.view === "list") ed.swap = null;
+      renderEditor();
+      scrollToEl(view.querySelector(".seg"));
+      return true;
+    }
+    if (d.cat) {
+      ed.cat = CAT_IDS.indexOf(d.cat) >= 0 ? d.cat : "gambe";
+      rerenderEditorKeep('[data-cat="' + ed.cat + '"]');
+      const nb = view.querySelector('[data-cat="' + ed.cat + '"]');
+      if (nb) nb.focus({ preventScroll: true });
+      return true;
+    }
+    if (d.up || d.down) { moveItem(d.up || d.down, d.up ? -1 : 1); return true; }
+    if (d.rm) { armOrRun(b, "Tocca ancora per togliere", () => removeItem(d.rm)); return true; }
+    if (d.swap) { startSwap(d.swap); return true; }
+    if (d.swapcancel) { cancelSwap(); return true; }
+    if (d.add) { addFromLib(d.add); return true; }
+    if (d.pick) { pickSwap(d.pick); return true; }
+    if (d.addcustom) { addCustom(); return true; }
+    if (d.delcustom) { armOrRun(b, "Tocca ancora per eliminare", () => delCustom(d.delcustom)); return true; }
+    if (d.copyday) { copyDay(d.copyday); return true; }
+    if (d.color) { setDayColor(d.color); return true; }
+    if (d.delday) { armOrRun(b, "Tocca ancora per eliminare il Giorno " + d.delday, () => deleteDay(d.delday)); return true; }
+    if (d.restart) { restartWeeks(); return true; }
+    return false;
+  }
+  function moveItem(id, dir) {
+    const list = edMut(ed.day);
+    const i = list.findIndex((x) => x.id === id);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= list.length) return;
+    const t = list[i];
+    list[i] = list[j];
+    list[j] = t;
+    commitPlan();
+    const sel = "[data-" + (dir < 0 ? "up" : "down") + '="' + id + '"]';
+    rerenderEditorKeep(sel);
+    const nb = view.querySelector(sel);
+    const target = nb && !nb.disabled ? nb : view.querySelector("[data-" + (dir < 0 ? "down" : "up") + '="' + id + '"]');
+    if (target) target.focus({ preventScroll: true });
+    liveEl.textContent = t.name + ": posizione " + (j + 1) + " di " + list.length;
+  }
+  function removeItem(id) {
+    const list = edMut(ed.day);
+    const i = list.findIndex((x) => x.id === id);
+    if (i < 0) return;
+    const it = list.splice(i, 1)[0];
+    rememberCustom(it);
+    if (ed.swap === id) ed.swap = null;
+    commitPlan();
+    renderEditor();
+    toast("Tolto dal Giorno " + ed.day + ": " + it.name);
+  }
+  function startSwap(id) {
+    const it = edList(ed.day).find((x) => x.id === id);
+    if (!it) return;
+    ed.swap = id;
+    ed.view = "lib";
+    const c = infoFor(it).cat;
+    if (c) ed.cat = c;
+    renderEditor();
+    scrollToEl(view.querySelector(".seg"));
+  }
+  function cancelSwap() {
+    const id = ed.swap;
+    ed.swap = null;
+    ed.view = "list";
+    renderEditor();
+    if (id) scrollToEl(view.querySelector('.ed[data-id="' + id + '"]'), "center");
+  }
+  function pickSwap(newId) {
+    const list = edMut(ed.day);
+    const i = list.findIndex((x) => x.id === ed.swap);
+    const src = LIB_MAP[newId] || customDef(newId);
+    const it = src ? itemFrom(src) : null;
+    ed.view = "list";
+    if (i < 0 || !it || list.some((x) => x.id === newId)) { ed.swap = null; renderEditor(); return; }
+    const old = list[i];
+    rememberCustom(old);
+    list[i] = it;
+    ed.swap = null;
+    commitPlan();
+    renderEditor();
+    scrollToEl(view.querySelector('.ed[data-id="' + it.id + '"]'), "center");
+    toast("Fatto: " + it.name + " al posto di " + old.name);
+  }
+  function addFromLib(id) {
+    const src = LIB_MAP[id] || customDef(id);
+    const list = edMut(ed.day);
+    if (!src || list.some((x) => x.id === id)) return;
+    if (list.length >= MAX_PLAN) { toast("Al massimo " + MAX_PLAN + " esercizi per giorno"); return; }
+    const it = itemFrom(src);
+    if (!it) return;
+    list.push(it);
+    commitPlan();
+    rerenderEditorKeep('[data-li="' + id + '"]');
+    toast("Aggiunto al Giorno " + ed.day + ": " + it.name);
+  }
+  function addCustom() {
+    const nameEl = document.getElementById("cname");
+    const msg = document.getElementById("cmsg");
+    const say = (t) => { if (msg) msg.textContent = t; };
+    const name = nameEl ? nameEl.value.replace(/\s+/g, " ").trim().slice(0, 60) : "";
+    if (!name) { say("Scrivi il nome dell’esercizio."); if (nameEl) nameEl.focus(); return; }
+    const p = editPlan();
+    const list = edMut(ed.day);
+    const low = name.toLowerCase();
+    if (list.some((x) => x.name.toLowerCase() === low)) { say("C’è già nel Giorno " + ed.day + "."); return; }
+    if (list.length >= MAX_PLAN) { say("Al massimo " + MAX_PLAN + " esercizi per giorno: togline uno prima."); return; }
+    const catEl = document.getElementById("ccat");
+    const incEl = document.getElementById("cinc");
+    const cat = catEl && CAT_IDS.indexOf(catEl.value) >= 0 ? catEl.value : "gambe";
+    const kind = incEl ? incEl.value : "machine";
+    const time = kind === "time";
+    // Se l'esercizio esiste già (tra i tuoi o tra i consigliati) uso quello: lo storico resta collegato.
+    const known = p.custom.find((x) => x.name.toLowerCase() === low) || LIB.find((x) => x.name.toLowerCase() === low);
+    const it = known ? itemFrom(known) : sanitizeItem({
+      id: "c-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      name: name, sets: 3, min: time ? 30 : 8, max: time ? 45 : 10,
+      rest: time ? "recupero 45 s" : "recupero 90 s", inc: time ? "" : kind, time: time, cat: cat
+    });
+    if (!it || list.some((x) => x.id === it.id)) { say("C’è già nel Giorno " + ed.day + "."); return; }
+    list.push(it);
+    rememberCustom(it);
+    ed.cat = infoFor(it).cat || cat;
+    ed.view = "list";
+    commitPlan();
+    renderEditor();
+    scrollToEl(view.querySelector('.ed[data-id="' + it.id + '"]'), "center");
+    toast("Aggiunto al Giorno " + ed.day + ": " + it.name);
+  }
+  function delCustom(id) {
+    const p = editPlan();
+    if (usedAnywhere(id)) return;
+    const i = p.custom.findIndex((x) => x.id === id);
+    if (i < 0) return;
+    const it = p.custom.splice(i, 1)[0];
+    commitPlan();
+    renderEditor();
+    toast("Eliminato: " + it.name);
+  }
+  // Un giorno nuovo prende la prima lettera libera e un colore che nessun altro giorno usa.
+  function addDay() {
+    const s = activeMut();
+    const used = s.days.map((d) => d.id);
+    const id = DAY_IDS.find((x) => used.indexOf(x) < 0);
+    if (!id) { toast("Puoi avere al massimo " + DAY_IDS.length + " giorni"); return; }
+    const usedC = s.days.map((d) => d.color);
+    const color = usedC.indexOf(defaultColor(id)) < 0 ? defaultColor(id) : (COLOR_KEYS.find((c) => usedC.indexOf(c) < 0) || defaultColor(id));
+    s.days.push({ id: id, color: color, items: [] });
+    s.days.sort((a, b) => a.id.localeCompare(b.id));
+    setDay(id);
+    ed.view = "list";
+    ed.swap = null;
+    ed.opt = false;
+    commitPlan();
+    renderTabs();
+    renderEditor();
+    toast("Hai aggiunto il Giorno " + id);
+  }
+  function deleteDay(id) {
+    const s = activeMut();
+    const i = s.days.findIndex((d) => d.id === id);
+    if (i < 0 || s.days.length <= 1) return;
+    // Un allenamento di quel giorno ancora aperto si chiude e resta nello storico.
+    const f = state.forms[id];
+    let closed = false;
+    if (f && f.sessionId && formHasData(f)) {
+      autoCloseForm(id, "auto");
+      closed = true;
+    }
+    clearTimeout(formTimers[id]);
+    delete formTimers[id];
+    delete state.forms[id];
+    const gone = s.days.splice(i, 1)[0];
+    gone.items.forEach((x) => rememberCustom(x));
+    ed.day = s.days[Math.max(0, i - 1)].id;
+    state.day = ed.day;
+    ed.opt = false;
+    ed.swap = null;
+    commitPlan();
+    persist();
+    if (closed) { refreshSessions(); pump(); }
+    renderTabs();
+    renderEditor();
+    toast("Hai eliminato il Giorno " + id + (closed ? ": l’allenamento aperto è nello storico" : ""));
+  }
+  function copyDay(from) {
+    const d = edDay(ed.day);
+    const src = planFor(from);
+    if (!d || !src.length) return;
+    d.items = clonePlanList(src);
+    commitPlan();
+    renderEditor();
+    toast("Il Giorno " + ed.day + " ora ha gli esercizi del Giorno " + from);
+  }
+  function setDayColor(color) {
+    const d = edDay(ed.day);
+    if (!d || COLOR_KEYS.indexOf(color) < 0 || d.color === color) return;
+    d.color = color;
+    ed.opt = true;
+    commitPlan();
+    rerenderEditorKeep('[data-color="' + color + '"]');
+  }
+  function restartWeeks() {
+    const s = activeMut();
+    s.start = todayISO();
+    commitPlan();
+    renderEditor();
+    toast("Da oggi riparte il conteggio: settimana 1 di " + s.weeks);
+  }
+  function onEditorChange(e) {
+    const t = e.target;
+    if (state.tab !== "esercizi" || !t || !t.dataset || !t.dataset.ef) return;
+    const it = edMut(ed.day).find((x) => x.id === t.dataset.id);
+    if (!it) return;
+    const f = t.dataset.ef;
+    if (f === "sets") {
+      const n = toInt(t.value);
+      if (!(n >= 1 && n <= 8) || n === it.sets) return;
+      it.sets = n;
+    } else if (f === "rest") {
+      const v = String(t.value || "").trim().slice(0, 60);
+      if (!v || v === it.rest) return;
+      it.rest = v;
+    } else if (f === "min" || f === "max") {
+      const n = toInt(t.value);
+      if (!(n >= 1)) { t.value = String(it[f]); return; }
+      it[f] = Math.min(it.time ? 600 : 50, n);
+      if (it.min > it.max) { if (f === "min") it.max = it.min; else it.min = it.max; }
+      const row = t.closest(".ed");
+      if (row) {
+        row.querySelector('[data-ef="min"]').value = String(it.min);
+        row.querySelector('[data-ef="max"]').value = String(it.max);
+      }
+    } else {
+      return;
+    }
+    commitPlan();
+  }
 
   /* ---------- archivio: su questo telefono ---------- */
   function localStore() {
@@ -3021,25 +4306,29 @@ textarea {
     }
   }
   async function init() {
+    loadPlanLocal();
     state.recovered = loadPersisted();
     if (state.recovered.length) {
       if (persist()) ls.del(K_DRAFT_V1);
       showNote("recovered");
     }
+    applyDayColors();
     state.tab = pickInitialTab();
+    state.day = state.tab;
     checkStale();
     renderTabs();
     renderView();
     renderSync();
     state.store = localStore();
     if (!isStandalone()) showNote("install");
-    ["A", "B"].forEach((d) => {
+    Object.keys(state.forms).forEach((d) => {
       const f = state.forms[d];
       if (formHasData(f) && f.rev > f.savedRev) { ensureSession(f); commitForm(d); }
     });
     subscribe();
     pump();
     startHealth();
+    startPlan(null, null);
     registerSW();
   }
   init();
